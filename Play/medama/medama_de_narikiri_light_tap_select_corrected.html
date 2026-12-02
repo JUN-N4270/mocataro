@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#EAF6FC">
+<title>めだま de なりきり！</title>
+<style>
+:root{--bg:#EAF6FC;--ink:#34505F;--line:#9CCFE8;--blue:#3E91B8;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px 16px 14px;text-align:center;background:linear-gradient(120deg,#9CCFE8,#d7eff9)}
+h1{font-size:22px;margin:0 0 5px;font-weight:800}
+header p{font-size:12px;margin:0}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #34505f0d}
+h2{font-size:16px;margin:0 0 11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.file-label{border:0;border-radius:11px;padding:11px 14px;background:#3E91B8;color:white;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.secondary,.file-label.secondary{background:#E5F3FA;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:#fff0f0;color:#a33;border:1px solid #f1bcbc}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}
+select,input[type=text]{padding:10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff;max-width:100%}
+label.control{display:grid;grid-template-columns:100px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:10px 0}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.canvas-wrap{background:#f5f8fa;border:1px dashed var(--line);border-radius:12px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:220px}
+canvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;touch-action:none}
+.note{font-size:12px;line-height:1.6;color:#637985;margin:8px 0 0}
+.status{font-size:13px;padding:9px 11px;background:#eff8fc;border-radius:9px;margin-top:9px;min-height:36px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 button{width:100%}
+.template-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.template-chip{background:#f4f9fc;border:1px solid var(--line);border-radius:10px;padding:7px;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}.template-chip:active{background:#dff1fa}.template-chip.selected{background:#dff1fa;border:2px solid var(--blue);padding:6px}.template-chip:focus-visible{outline:3px solid #75bde0;outline-offset:2px}
+.template-chip img{width:38px;height:38px;object-fit:contain;background:white}
+.template-chip button{padding:5px 8px;font-size:11px}
+.small{font-size:11px}
+footer{text-align:center;font-size:11px;color:#718792;padding:4px 12px 22px}
+#videoModal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:16px}
+#videoModal.open{display:flex}
+.modal{background:white;border-radius:16px;padding:14px;width:min(100%,520px)}
+video{width:100%;background:#111;border-radius:10px;max-height:65vh}
+</style>
+</head>
+<body>
+<header><h1>👀 めだま de なりきり！</h1><p>写真の目をイラストにはめ込んで、だれの目か当ててみよう！</p></header>
+<main>
+<section class="panel">
+<h2>① イラストを選ぶ</h2>
+<div class="row">
+<select id="templateSelect" aria-label="イラスト選択"><option value="">イラストを選択してください</option></select>
+<label class="file-label secondary" for="templateFile">＋ イラスト追加</label><input id="templateFile" type="file" accept="image/png,image/webp">
+</div>
+<p class="note">目の部分が透明になっているPNGイラストを追加してね。追加したイラストはこの端末に保存されるよ。</p>
+<div id="templateSetup" style="display:none;margin-top:12px">
+<strong class="small">目の穴の位置を登録</strong>
+<p class="note">下のイラストをタップして、左目の中心 → 右目の中心の順に指定してね。</p>
+<div class="canvas-wrap"><canvas id="setupCanvas" width="600" height="600"></canvas></div>
+<div class="row" style="margin-top:8px"><button id="resetPoints" class="secondary">位置をやり直す</button><button id="saveTemplate" disabled>この位置で登録</button></div>
+<label class="control"><span>穴の横幅</span><input id="holeW" type="range" min="5" max="35" value="17"><output id="holeWVal">17%</output></label>
+<label class="control"><span>穴の縦幅</span><input id="holeH" type="range" min="5" max="40" value="23"><output id="holeHVal">23%</output></label>
+</div>
+<p class="note">最初から20種類入り！干支12種類＋季節・イベント6種類＋変顔2種類。自分のイラストも追加できるよ。</p>
+<div id="templateList" class="template-list"></div>
+</section>
+
+<section class="panel">
+<h2>② 写真を取り込む</h2>
+<div class="grid2">
+<button id="cameraBtn">📷 カメラで撮影</button>
+<label class="file-label secondary" for="photoFile">🖼️ 写真を選ぶ</label><input id="photoFile" type="file" accept="image/*">
+</div>
+<div id="photoStatus" class="status">まだ写真が選ばれていません。</div>
+<p class="note">顔が正面を向いていて、両目がはっきり写っている写真がおすすめ。</p>
+</section>
+
+<section class="panel">
+<h2>③ 目の位置を合わせる</h2>
+<div class="canvas-wrap"><canvas id="resultCanvas" width="600" height="600"></canvas></div>
+<div class="row" style="margin-top:10px">
+<button id="autoBtn" disabled>✨ 自動で目を合わせる</button>
+<button id="centerBtn" class="secondary" disabled>中央に戻す</button>
+</div>
+<p class="note">自動検出後も、写真を指でドラッグして位置を調整できるよ。スライダーでも微調整できるよ。</p>
+<label class="control"><span>左右</span><input id="moveX" type="range" min="-250" max="250" value="0" disabled><output id="moveXVal">0</output></label>
+<label class="control"><span>上下</span><input id="moveY" type="range" min="-250" max="250" value="0" disabled><output id="moveYVal">0</output></label>
+<label class="control"><span>拡大・縮小</span><input id="zoom" type="range" min="50" max="250" value="100" disabled><output id="zoomVal">100%</output></label>
+<label class="control"><span>回転</span><input id="rotate" type="range" min="-45" max="45" value="0" disabled><output id="rotateVal">0°</output></label>
+<div id="detectStatus" class="status">イラストと写真を選ぶと合成できるよ。</div>
+</section>
+
+<section class="panel">
+<h2>④ 完成画像を保存</h2>
+<div class="row">
+<button id="saveBtn" disabled>📷 写真に保存</button>
+<button id="clearBtn" class="secondary">最初から</button>
+</div>
+<p class="note">「写真に保存」を押すと共有メニューが開くよ。「画像を保存」を選ぶとiPhoneの写真アプリに入るよ。写真はサーバーには送信しないよ。</p>
+</section>
+</main>
+<footer>めだま de なりきり！</footer>
+
+<div id="videoModal">
+<div class="modal">
+<h2>📷 写真を撮影</h2><video id="video" autoplay playsinline></video>
+<div class="row" style="margin-top:10px"><button id="takePhoto">撮影する</button><button id="closeCamera" class="secondary">閉じる</button></div>
+<p class="note">カメラが使えない場合は「写真を選ぶ」を使ってね。</p>
+</div></div>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const canvas=$('resultCanvas'),ctx=canvas.getContext('2d');
+const setupCanvas=$('setupCanvas'),sctx=setupCanvas.getContext('2d');
+let templates=[],activeTemplate=null,templateImage=null,photoImage=null,photoBitmap=null;
+let setupImage=null,setupName='',setupPoints=[],stream=null;
+let transform={x:0,y:0,scale:1,rotation:0},baseTransform={x:0,y:0,scale:1,rotation:0};
+let dragging=false,lastPointer=null,photoReady=false;
+const STORE='medama_templates_v1';
+
+
+const builtIns = [
+ {name:'ねずみ',src:'images/nezumi.webp',eyes:[{x:0.43673,y:0.52580},{x:0.56327,y:0.52580}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'うし',src:'images/ushi.webp',eyes:[{x:0.43828,y:0.52760},{x:0.56005,y:0.52760}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'とら',src:'images/tora.webp',eyes:[{x:0.44150,y:0.52407},{x:0.55850,y:0.52407}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'うさぎ',src:'images/usagi.webp',eyes:[{x:0.44305,y:0.52900},{x:0.55528,y:0.52900}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'たつ',src:'images/tatsu.webp',eyes:[{x:0.43847,y:0.52687},{x:0.56153,y:0.52687}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'へび',src:'images/hebi.webp',eyes:[{x:0.44453,y:0.52560},{x:0.55547,y:0.52560}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'うま',src:'images/uma.webp',eyes:[{x:0.44280,y:0.52727},{x:0.55720,y:0.52727}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'ひつじ',src:'images/hitsuji.webp',eyes:[{x:0.43500,y:0.52700},{x:0.56500,y:0.52700}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'さる',src:'images/saru.webp',eyes:[{x:0.43370,y:0.52740},{x:0.56630,y:0.52740}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'とり',src:'images/tori.webp',eyes:[{x:0.44063,y:0.52647},{x:0.55937,y:0.52647}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'いぬ',src:'images/inu.webp',eyes:[{x:0.44323,y:0.52567},{x:0.55677,y:0.52567}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'いのしし',src:'images/inoshishi.webp',eyes:[{x:0.43612,y:0.52520},{x:0.56222,y:0.52520}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'あかおに',src:'images/akaoni.webp',eyes:[{x:0.43742,y:0.52527},{x:0.56092,y:0.52527}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'あおおに',src:'images/aooni.webp',eyes:[{x:0.43915,y:0.52587},{x:0.55918,y:0.52587}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'かぼちゃ',src:'images/kabocha.webp',eyes:[{x:0.43977,y:0.52667},{x:0.56023,y:0.52667}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'おばけ',src:'images/obake.webp',eyes:[{x:0.43717,y:0.52720},{x:0.56283,y:0.52720}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'ゆきだるま',src:'images/yukidaruma.webp',eyes:[{x:0.44193,y:0.52980},{x:0.55807,y:0.52980}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'さくら',src:'images/sakura.webp',eyes:[{x:0.43785,y:0.52840},{x:0.56048,y:0.52840}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'へんがおモンスター',src:'images/monster.webp',eyes:[{x:0.44020,y:0.52607},{x:0.55980,y:0.52607}],holeW:.0967,holeH:.1233,builtin:true},
+ {name:'ブサイクおじさん',src:'images/ojisan.webp',eyes:[{x:0.43525,y:0.52660},{x:0.56308,y:0.52660}],holeW:.0967,holeH:.1233,builtin:true}
+];
+
+function loadTemplates(){let custom=[];try{custom=JSON.parse(localStorage.getItem(STORE)||'[]')}catch{custom=[]}templates=[...builtIns,...custom];refreshTemplates()}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(templates.filter(t=>!t.builtin)))}catch{alert('保存容量が足りないみたい。画像サイズの小さいPNGを使ってね。')}}
+function refreshTemplates(){
+ const sel=$('templateSelect'),keep=sel.value;sel.innerHTML='<option value="">イラストを選択してください</option>';
+ templates.forEach((t,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=t.name;sel.append(o)});
+ if(keep!==''&&templates[Number(keep)])sel.value=keep;
+ $('templateList').innerHTML='';
+ templates.forEach((t,i)=>{const chip=document.createElement('div');chip.className='template-chip'+(activeTemplate===t?' selected':'');chip.setAttribute('role','button');chip.setAttribute('tabindex','0');chip.setAttribute('aria-label',t.name+'を選択');chip.setAttribute('aria-pressed',activeTemplate===t?'true':'false');chip.onclick=()=>selectTemplate(i);chip.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTemplate(i)}};const im=document.createElement('img');im.src=t.src;im.alt='';const span=document.createElement('span');span.textContent=t.name;chip.append(im,span);if(!t.builtin){const del=document.createElement('button');del.className='danger';del.textContent='削除';del.onclick=e=>{e.stopPropagation();if(confirm('このイラストを削除する？')){templates.splice(i,1);persist();if(activeTemplate===t){activeTemplate=null;templateImage=null;draw();updateReady()}refreshTemplates()}};chip.append(del)}$('templateList').append(chip)});
+}
+function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
+function fitCanvas(im){const max=900,scale=Math.min(1,max/Math.max(im.width,im.height));return {w:Math.round(im.width*scale),h:Math.round(im.height*scale)}}
+$('templateFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const url=await readFile(f);setupImage=await loadImage(url);const size=fitCanvas(setupImage);setupCanvas.width=size.w;setupCanvas.height=size.h;setupName=f.name.replace(/\.[^.]+$/,'');setupPoints=[];$('templateSetup').style.display='block';$('saveTemplate').disabled=true;drawSetup()}catch{alert('画像を読み込めませんでした。PNG画像を選んでね。')}e.target.value='';
+});
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+function drawSetup(){sctx.clearRect(0,0,setupCanvas.width,setupCanvas.height);sctx.fillStyle='#f1f6f8';sctx.fillRect(0,0,setupCanvas.width,setupCanvas.height);if(setupImage)sctx.drawImage(setupImage,0,0,setupCanvas.width,setupCanvas.height);setupPoints.forEach((p,i)=>{sctx.beginPath();sctx.arc(p.x,p.y,Math.max(8,setupCanvas.width*.018),0,Math.PI*2);sctx.fillStyle=i===0?'#e74c3c':'#287ec0';sctx.fill();sctx.strokeStyle='white';sctx.lineWidth=3;sctx.stroke();sctx.fillStyle='white';sctx.font='bold 15px sans-serif';sctx.textAlign='center';sctx.fillText(i===0?'左':'右',p.x,p.y+5)})}
+setupCanvas.addEventListener('pointerdown',e=>{if(!setupImage)return;const r=setupCanvas.getBoundingClientRect();const p={x:(e.clientX-r.left)*setupCanvas.width/r.width,y:(e.clientY-r.top)*setupCanvas.height/r.height};if(setupPoints.length<2)setupPoints.push(p);else setupPoints=[p];$('saveTemplate').disabled=setupPoints.length!==2;drawSetup()});
+$('resetPoints').onclick=()=>{setupPoints=[];$('saveTemplate').disabled=true;drawSetup()};
+$('holeW').oninput=()=>{$('holeWVal').value=$('holeW').value+'%'};
+$('holeH').oninput=()=>{$('holeHVal').value=$('holeH').value+'%'};
+$('saveTemplate').onclick=()=>{
+ if(!setupImage||setupPoints.length!==2)return;
+ const maxSide=900,scale=Math.min(1,maxSide/Math.max(setupImage.width,setupImage.height)),w=Math.round(setupImage.width*scale),h=Math.round(setupImage.height*scale);
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(setupImage,0,0,w,h);
+ const pts=setupPoints.map(p=>({x:p.x/setupCanvas.width,y:p.y/setupCanvas.height}));
+ const t={name:setupName||'マイイラスト',src:c.toDataURL('image/png'),eyes:pts,holeW:Number($('holeW').value)/100,holeH:Number($('holeH').value)/100};
+ templates.push(t);persist();refreshTemplates();$('templateSelect').value=String(templates.length-1);selectTemplate(templates.length-1);$('templateSetup').style.display='none';
+};
+$('templateSelect').onchange=()=>{if($('templateSelect').value===''){activeTemplate=null;templateImage=null;draw()}else selectTemplate(Number($('templateSelect').value))};
+async function selectTemplate(i){if(!templates[i])return;activeTemplate=templates[i];templateImage=await loadImage(activeTemplate.src);canvas.width=templateImage.width;canvas.height=templateImage.height;draw();updateReady();refreshTemplates()}
+
+$('photoFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const url=await readFile(f);setPhoto(await loadImage(url));$('photoStatus').textContent='写真を読み込みました。'}catch{alert('写真を読み込めませんでした')}e.target.value=''};
+function setPhoto(im){photoImage=im;photoReady=true;transform={x:0,y:0,scale:1,rotation:0};baseTransform={...transform};enableControls(true);updateReady();draw();$('photoStatus').textContent='写真を読み込みました。自動検出するか、指で位置を調整してね。';$('detectStatus').textContent='「自動で目を合わせる」を押すと、目の位置を検出するよ。'}
+function updateReady(){const ok=!!activeTemplate&&!!photoImage;$('autoBtn').disabled=!ok;$('centerBtn').disabled=!ok;$('saveBtn').disabled=!ok}
+function enableControls(v){['moveX','moveY','zoom','rotate'].forEach(id=>$(id).disabled=!v)}
+function setControls(){ $('moveX').value=transform.x;$('moveY').value=transform.y;$('zoom').value=Math.round(transform.scale*100);$('rotate').value=Math.round(transform.rotation*180/Math.PI);$('moveXVal').value=Math.round(transform.x);$('moveYVal').value=Math.round(transform.y);$('zoomVal').value=Math.round(transform.scale*100)+'%';$('rotateVal').value=Math.round(transform.rotation*180/Math.PI)+'°'}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ if(!templateImage){ctx.fillStyle='#78909c';ctx.textAlign='center';ctx.font='18px sans-serif';ctx.fillText('イラストを選んでね',canvas.width/2,canvas.height/2);return}
+ if(photoImage&&activeTemplate?.eyes?.length===2){
+  const [a,b]=activeTemplate.eyes.map(p=>({x:p.x*canvas.width,y:p.y*canvas.height}));
+  const rx=canvas.width*activeTemplate.holeW/2,ry=canvas.height*activeTemplate.holeH/2;
+  ctx.save();ctx.beginPath();ctx.ellipse(a.x,a.y,rx,ry,0,0,Math.PI*2);ctx.ellipse(b.x,b.y,rx,ry,0,0,Math.PI*2);ctx.clip();
+  drawTransformedPhoto();ctx.restore();
+ }
+ ctx.drawImage(templateImage,0,0,canvas.width,canvas.height);
+ if(!photoImage){ctx.fillStyle='#34505F';ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText('写真を取り込むと、ここに完成イメージが出るよ',canvas.width/2,canvas.height*.9)}
+}
+function drawTransformedPhoto(){
+ const w=photoImage.naturalWidth||photoImage.width,h=photoImage.naturalHeight||photoImage.height;
+ const cx=canvas.width/2+transform.x,cy=canvas.height/2+transform.y;
+ ctx.translate(cx,cy);ctx.rotate(transform.rotation);ctx.scale(transform.scale,transform.scale);
+ ctx.drawImage(photoImage,-w/2,-h/2);
+}
+['moveX','moveY','zoom','rotate'].forEach(id=>$(id).addEventListener('input',()=>{
+ transform.x=Number($('moveX').value);transform.y=Number($('moveY').value);transform.scale=Number($('zoom').value)/100;transform.rotation=Number($('rotate').value)*Math.PI/180;setControls();draw()
+}));
+$('centerBtn').onclick=()=>{transform={x:0,y:0,scale:1,rotation:0};setControls();draw()};
+canvas.addEventListener('pointerdown',e=>{if(!photoImage)return;dragging=true;lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!dragging||!lastPointer)return;const r=canvas.getBoundingClientRect();transform.x+=(e.clientX-lastPointer.x)*canvas.width/r.width;transform.y+=(e.clientY-lastPointer.y)*canvas.height/r.height;lastPointer={x:e.clientX,y:e.clientY};setControls();draw()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{dragging=false;lastPointer=null}));
+
+$('autoBtn').onclick=async()=>{
+ if(!photoImage||!activeTemplate)return;
+ $('detectStatus').textContent='顔と目を検出中…';
+ try{
+  const {FaceLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');
+  const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const detector=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1});
+  const result=detector.detect(photoImage);detector.close();
+  if(!result.faceLandmarks?.length)throw new Error('顔が見つかりませんでした');
+  const lm=result.faceLandmarks[0],avg=ids=>({x:ids.reduce((s,i)=>s+lm[i].x,0)/ids.length*(photoImage.naturalWidth||photoImage.width),y:ids.reduce((s,i)=>s+lm[i].y,0)/ids.length*(photoImage.naturalHeight||photoImage.height)});
+  const eye1=avg([33,133,159,145]),eye2=avg([362,263,386,374]);
+  const srcMid={x:(eye1.x+eye2.x)/2,y:(eye1.y+eye2.y)/2};
+  const [ta,tb]=activeTemplate.eyes.map(p=>({x:p.x*canvas.width,y:p.y*canvas.height}));
+  const dstMid={x:(ta.x+tb.x)/2,y:(ta.y+tb.y)/2};
+  const srcDist=Math.hypot(eye2.x-eye1.x,eye2.y-eye1.y),dstDist=Math.hypot(tb.x-ta.x,tb.y-ta.y);
+  const srcAngle=Math.atan2(eye2.y-eye1.y,eye2.x-eye1.x),dstAngle=Math.atan2(tb.y-ta.y,tb.x-ta.x);
+  const scale=dstDist/srcDist;
+  // transform parameters express the transformed photo center relative to the canvas center
+  const rot=dstAngle-srcAngle;
+  const px=photoImage.naturalWidth||photoImage.width,py=photoImage.naturalHeight||photoImage.height;
+  const vx=(srcMid.x-px/2)*scale,vy=(srcMid.y-py/2)*scale;
+  const rx=vx*Math.cos(rot)-vy*Math.sin(rot),ry=vx*Math.sin(rot)+vy*Math.cos(rot);
+  transform={x:dstMid.x-canvas.width/2-rx,y:dstMid.y-canvas.height/2-ry,scale,rotation:rot};
+  // keep sliders useful even for unusual face/image sizes
+  $('moveX').value=Math.max(-250,Math.min(250,transform.x));$('moveY').value=Math.max(-250,Math.min(250,transform.y));
+  $('zoom').value=Math.max(50,Math.min(250,Math.round(scale*100)));$('rotate').value=Math.max(-45,Math.min(45,Math.round(rot*180/Math.PI)));
+  setControls();draw();$('detectStatus').textContent='両目を検出して配置したよ！必要なら指で微調整してね。';
+ }catch(err){$('detectStatus').textContent='自動検出できませんでした。明るい正面写真でもう一度試すか、指で位置を合わせてね。';console.warn(err)}
+};
+$('saveBtn').onclick=async()=>{
+ if(!photoImage||!templateImage)return;
+ const btn=$('saveBtn');
+ btn.disabled=true;
+ try{
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('画像を作成できませんでした')), 'image/png'));
+  const file=new File([blob],'めだまdeなりきり.png',{type:'image/png'});
+  // iPhone/iPadでは共有シートを開き、「画像を保存」から写真アプリへ保存できる。
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'めだま de なりきり！',text:'完成画像'});
+  }else{
+   // Web Shareに対応しない環境では通常のファイル保存にフォールバック。
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download='めだまdeなりきり.png';document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+ }catch(err){
+  if(err.name!=='AbortError'){
+   console.warn(err);
+   alert('共有メニューを開けませんでした。ブラウザのメニューから「共有」を試してね。');
+  }
+ }finally{btn.disabled=false}
+};
+$('clearBtn').onclick=()=>{photoImage=null;photoReady=false;transform={x:0,y:0,scale:1,rotation:0};enableControls(false);$('photoStatus').textContent='まだ写真が選ばれていません。';$('detectStatus').textContent='イラストと写真を選ぶと合成できるよ。';updateReady();draw()};
+$('cameraBtn').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('video').srcObject=stream;$('videoModal').classList.add('open')}catch{alert('カメラを起動できませんでした。ブラウザのカメラ使用を許可するか、写真を選んでね。')}};
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('videoModal').classList.remove('open')}
+$('closeCamera').onclick=stopCamera;
+$('takePhoto').onclick=()=>{const v=$('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').translate(c.width,0);c.getContext('2d').scale(-1,1);c.getContext('2d').drawImage(v,0,0);const im=new Image();im.onload=()=>{setPhoto(im);stopCamera()};im.src=c.toDataURL('image/jpeg',.92)};
+loadTemplates();$('templateSelect').value='0';selectTemplate(0);setControls();draw();
+</script>
+</body></html>
