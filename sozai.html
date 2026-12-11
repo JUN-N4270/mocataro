@@ -463,8 +463,8 @@ footer {
 
     <button
       class="category-btn"
-      data-category="other">
-      🎨 その他
+      data-category="site">
+      📚 資料アップサイト
     </button>
 
   </div>
@@ -493,8 +493,11 @@ footer {
 
     <button
       id="closeBtn"
-      cw
-    </div>
+      class="close-btn"
+      type="button"
+      aria-label="閉じる">
+      ×
+    </button>
 
     <div class="modal-info">
 
@@ -1183,7 +1186,23 @@ const materials = [
     image: "materials/chiritori.png",
     url:
       "https://jun-n4270.github.io/mocataro/Play/chiritori/index.html"
+  },
+
+  /* =========================
+     資料アップサイト
+     新しいサイトはこの形式で追加
+  ========================= */
+
+  /*
+  {
+    title: "かけ算問題シート",
+    description: "学習資料",
+    category: "site",
+    type: "site",
+    image: "images/thumbs/kakezan-sheet.png", // サムネイル画像（省略可）
+    url: "ここにサイトのURL"
   }
+  */
 
 ];
 
@@ -1219,14 +1238,14 @@ function showMaterials(category = "all") {
 
     let itemUrl;
 
-    if (item.type === "game") {
-      itemUrl = item.url;
-    } else {
+    if (item.type === "material") {
       itemUrl =
         new URL(
           item.image,
           window.location.href
         ).href;
+    } else {
+      itemUrl = item.url;
     }
 
     /* =========================
@@ -1238,13 +1257,19 @@ function showMaterials(category = "all") {
 
     imageBox.className = "image-box";
 
-    const img =
-      document.createElement("img");
+    if (item.image) {
+      const img =
+        document.createElement("img");
 
-    img.src = item.image;
-    img.alt = item.title;
+      img.src = item.image;
+      img.alt = item.title;
 
-    imageBox.appendChild(img);
+      imageBox.appendChild(img);
+    } else if (item.type === "site") {
+      imageBox.textContent = "📚";
+      imageBox.style.fontSize = "64px";
+      imageBox.style.color = "#1976d2";
+    }
 
     imageBox.addEventListener(
       "click",
@@ -1284,7 +1309,9 @@ function showMaterials(category = "all") {
     urlLabel.textContent =
       item.type === "game"
         ? "🎮 ゲームURL"
-        : "🔗 素材URL";
+        : item.type === "site"
+          ? "📚 資料アップサイトURL"
+          : "🔗 素材URL";
 
     /* =========================
        URL表示
@@ -1326,7 +1353,7 @@ function showMaterials(category = "all") {
 
     let gameButton;
 
-    if (item.type === "game") {
+    if (item.type === "game" || item.type === "site") {
 
       gameButton =
         document.createElement("a");
@@ -1334,7 +1361,11 @@ function showMaterials(category = "all") {
       gameButton.className = "game-btn";
       gameButton.href = item.url;
       gameButton.target = "_blank";
-      gameButton.textContent = "🎮 ゲームを開く";
+      gameButton.rel = "noopener noreferrer";
+      gameButton.textContent =
+        item.type === "site"
+          ? "🌐 資料アップサイトを開く"
+          : "🎮 ゲームを開く";
 
     }
 
@@ -1501,11 +1532,7 @@ function openModal(item) {
 
   let itemUrl;
 
-  if (item.type === "game") {
-
-    itemUrl = item.url;
-
-  } else {
+  if (item.type === "material") {
 
     itemUrl =
       new URL(
@@ -1513,10 +1540,16 @@ function openModal(item) {
         window.location.href
       ).href;
 
+  } else {
+
+    itemUrl = item.url;
+
   }
 
-  modalImage.src = item.image;
-  modalImage.alt = item.title;
+  if (modalImage && item.image) {
+    modalImage.src = item.image;
+    modalImage.alt = item.title;
+  }
 
   modalTitle.textContent = item.title;
 
@@ -1525,7 +1558,9 @@ function openModal(item) {
   modalUrlLabel.textContent =
     item.type === "game"
       ? "🎮 ゲームURL"
-      : "🔗 素材URL";
+      : item.type === "site"
+        ? "📚 資料アップサイトURL"
+        : "🔗 素材URL";
 
   modalUrl.textContent = itemUrl;
 
@@ -1539,11 +1574,15 @@ function openModal(item) {
      ゲーム
   ========================= */
 
-  if (item.type === "game") {
+  if (item.type === "game" || item.type === "site") {
 
     modalGame.style.display = "block";
-
     modalGame.href = item.url;
+    modalGame.rel = "noopener noreferrer";
+    modalGame.textContent =
+      item.type === "site"
+        ? "🌐 資料アップサイトを開く"
+        : "🎮 ゲームを開く";
 
   } else {
 
