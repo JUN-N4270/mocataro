@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -64,7 +63,7 @@ header p {
 
 .paper-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -75,6 +74,8 @@ header p {
   padding: 17px 8px;
   text-align: center;
   box-shadow: 0 3px 7px rgba(52, 80, 95, 0.06);
+  container-type: inline-size;
+  min-width: 0;
 }
 
 /* パステルカラー（少し濃いめ） */
@@ -124,11 +125,17 @@ header p {
   border-color: #E3B8C9;
 }
 
+/* タイトル文字の自動調整 */
+
 .paper-name {
-  font-size: 21px;
+  font-size: 17px;
   font-weight: 700;
   margin-bottom: 12px;
+  white-space: nowrap;
+  min-width: 0;
 }
+
+/* ボタン文字の自動調整 */
 
 .download-button {
   display: flex;
@@ -141,8 +148,9 @@ header p {
   background: #DDF1FC;
   color: #34505F;
   text-decoration: none;
-  font-size: 13px;
+  font-size: clamp(6px, 11cqw, 11px);
   font-weight: 700;
+  white-space: nowrap;
   transition: background 0.2s;
 }
 
@@ -151,7 +159,8 @@ header p {
 }
 
 .download-icon {
-  font-size: 17px;
+  font-size: clamp(8px, 14cqw, 17px);
+  flex-shrink: 0;
 }
 
 /* Instagram */
@@ -195,14 +204,6 @@ footer {
   .paper-item {
     padding: 14px 5px;
   }
-
-  .paper-name {
-    font-size: 18px;
-  }
-
-  .download-button {
-    font-size: 12px;
-  }
 }
 </style>
 </head>
@@ -222,33 +223,37 @@ footer {
 
     <div class="paper-list">
 
-      
-     <script>
-/*ここに資料を追加していく*/
-  const papers = [
-    { name: "かけ算パズル", url: "https://jun-n4270.github.io/mocataro/kakezanpuzzle/index.html" },
-    { name: "かけ算かくれんぼ", url: "https://jun-n4270.github.io/mocataro/pages/kakezan/index.html" },
-    { name: "かけ算クレープ", url: "https://jun-n4270.github.io/mocataro/pages/kakezanmatome/crepe/index.html" }
-  ];
+      <script>
 
-  for (const paper of papers) {
-    document.write(`
-      <div class="paper-item">
-        <div class="paper-name">${paper.name}</div>
+/* ここに資料を追加していく */
 
-        <a
-          class="download-button"
-          href="${paper.url}"
-          target="_blank"
-          rel="noopener"
-        >
-          <span class="download-icon">🔗</span>
-          サイトを開く
-        </a>
-      </div>
-    `);
-  }
-</script>    </div>
+const papers = [
+  { name: "かけ算パズル", url: "https://jun-n4270.github.io/mocataro/kakezanpuzzle/index.html" },
+  { name: "かけ算かくれんぼ", url: "https://jun-n4270.github.io/mocataro/pages/kakezan/index.html" },
+  { name: "かけ算クレープ", url: "https://jun-n4270.github.io/mocataro/pages/kakezanmatome/crepe/index.html" }
+];
+
+for (const paper of papers) {
+  document.write(`
+    <div class="paper-item">
+      <div class="paper-name">${paper.name}</div>
+
+      <a
+        class="download-button"
+        href="${paper.url}"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="download-icon">🔗</span>
+        サイトを開く
+      </a>
+    </div>
+  `);
+}
+
+      </script>
+
+    </div>
 
   </main>
 
@@ -276,6 +281,36 @@ footer {
   </footer>
 
 </div>
+
+<script>
+
+/* 箱の横幅に合わせてタイトル文字を自動縮小 */
+
+function adjustPaperNames() {
+  document.querySelectorAll(".paper-name").forEach(el => {
+
+    let size = 17;
+
+    el.style.fontSize = size + "px";
+
+    while (el.scrollWidth > el.clientWidth && size > 1) {
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+    }
+
+  });
+}
+
+window.addEventListener("load", adjustPaperNames);
+window.addEventListener("resize", adjustPaperNames);
+
+if (document.fonts) {
+  document.fonts.ready.then(adjustPaperNames);
+}
+
+adjustPaperNames();
+
+</script>
 
 </body>
 </html>
