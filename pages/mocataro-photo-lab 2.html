@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EAF6FC">
+<meta name="description" content="写真をスマホの中でイラストに変身させる、mocataroの無料写真加工アトリエ。">
+<title>写真アトリエ | mocataro</title>
+<style>
+:root{--bg:#EAF6FC;--ink:#34505F;--muted:#5b7480;--accent:#167b87;--accent-dark:#11636c;--light:#d8f1f2;--blue:#9CCFE8;--line:#c9e1ed;--white:#fff;--warm:#ffe9d2;--radius:24px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.5;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit}
+button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #df9250;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.48}
+[hidden]{display:none!important}
+header{padding:18px 22px 12px;max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:21px;font-weight:900;letter-spacing:.6px;color:#34505f}
+.brandmark{display:inline-grid;place-items:center;background:#34505f;color:#fff;border-radius:11px;width:34px;height:34px;vertical-align:middle;margin-right:7px;font-size:18px;letter-spacing:-3px;padding-right:3px}
+.pill{font-size:13px;font-weight:800;background:#fff;padding:6px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+main{width:min(1080px,100%);padding:12px 20px 36px;margin:auto}
+.intro{padding:12px 0 22px}
+h1{font-size:clamp(29px,5vw,44px);margin:0 0 5px;letter-spacing:-.045em;line-height:1.25;color:#274b59}
+.intro p{margin:0;color:var(--muted);font-size:15px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 28px #34505f09;min-width:0;padding:18px}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+h2{font-size:19px;margin:0;color:#274b59;letter-spacing:-.02em}
+.note{color:var(--muted);font-size:13px}
+.preview{position:relative;background:#e2f0f5;min-height:300px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;width:100%;padding:20px;text-align:center;gap:12px;background:radial-gradient(ellipse at 50% 38%,#ffffffbf,transparent 68%),linear-gradient(135deg,#dbf2f5,#dee9f8)}
+.empty-icon{width:104px;height:104px;background:#fff;border:2px solid #91c6d2;border-radius:23px;display:grid;place-items:center;transform:rotate(-6deg);box-shadow:7px 8px 0 #b4dce1;color:#177986;margin-bottom:6px}
+.empty-icon svg{transform:rotate(6deg);width:62px;height:62px}
+.empty strong{font-size:21px;color:#274b59}
+.empty p{color:var(--muted);margin:0;font-size:14px}
+canvas#previewCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:60vh;object-fit:contain}
+.preview.has-image{min-height:0;background:#d8eaf1}
+.image-label{position:absolute;left:12px;top:12px;background:#213b45df;color:#fff;font-weight:700;padding:5px 10px;border-radius:999px;font-size:13px}
+.image-label.right{left:auto;right:12px}
+.action-group{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 10px;border-radius:14px;font-weight:800;background:var(--light);color:var(--accent-dark);border:1px solid transparent;font-size:15px}
+.btn.primary{background:var(--accent);color:white}
+.btn.primary:hover:not(:disabled){background:var(--accent-dark)}
+.btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn svg{width:19px;height:19px;flex-shrink:0}
+.compare-wrap{margin-top:14px}
+.compare-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabs{display:flex;background:#edf5f8;border-radius:12px;padding:4px;gap:4px}
+.tabs button{background:transparent;color:var(--muted);font-weight:700;padding:7px 12px;border-radius:9px;font-size:13px}
+.tabs button.active{background:white;color:var(--accent-dark);box-shadow:0 1px 4px #34505f14}
+.range-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.range-row label{font-weight:700;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);min-width:50px;cursor:pointer}
+.style-section{margin-bottom:16px}
+.section-label{font-size:14px;font-weight:800;margin:5px 0 9px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.style-card{display:flex;flex-direction:column;text-align:left;gap:5px;padding:6px;border:2px solid #e0edf1;border-radius:14px;background:white;color:var(--ink);min-width:0;position:relative;transition:border-color .15s,transform .15s}
+.style-card.active{border-color:var(--accent);background:#edfafa}
+.style-card:hover:not(:disabled){border-color:#6caeb5}
+.style-card strong{font-size:14px;line-height:1.35;margin:0 3px 3px}
+.swatch{display:block;width:100%;aspect-ratio:1.6;border-radius:8px;overflow:hidden;position:relative}
+.swatch canvas{width:100%;height:100%;object-fit:cover;display:block}
+.swatch.cartoon{background:linear-gradient(146deg,#f8c987 0 38%,#9acfd4 38% 66%,#506d7a 66% 72%,#f7e0a1 72%)}
+.swatch.pencil{background:repeating-linear-gradient(145deg,#d3d3d1 0 1px,#fff 1px 4px,#e1e1dc 4px 6px)}
+.swatch.water{background:radial-gradient(ellipse at 20% 25%,#eb9a978a,transparent 54%),radial-gradient(ellipse at 75% 70%,#67b5c1aa,transparent 55%),radial-gradient(ellipse at 90% 10%,#f3da83,transparent 70%),#faf0da}
+.swatch.pixel{background:conic-gradient(#ef899f 25%,#8ec4cd 0 50%,#f7d484 0 75%,#4b7081 0);background-size:26px 26px}
+.swatch.pop{background:linear-gradient(135deg,#f7d44f 45%,#315d84 45% 49%,#f0779c 49% 70%,#3fb8ad 70%)}
+.swatch.mono{background:linear-gradient(135deg,#242c33 20%,#767b7b 20% 46%,#bfc2be 46% 74%,#f5f3ef 74%)}
+.swatch.candy{background:radial-gradient(ellipse at 25% 25%,#ea7c7c 0 16%,#f4b8a3 17% 25%,transparent 26%),repeating-linear-gradient(130deg,#72aab0 0 13px,#a6c9bb 13px 23px,#eccf89 23px 34px)}
+.swatch.mosaic{background:conic-gradient(from 45deg,#517c97 25%,#e8b05d 0 50%,#c06c64 0 75%,#d4e6d2 0);background-size:38px 38px;border:1px solid #bdcbd0}
+.ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ai-grid .swatch{aspect-ratio:2.1}
+.ai-grid .style-card small{display:block;color:var(--muted);font-size:12px;margin:0 3px 2px}
+.strong-control{padding:12px 0;border-top:1px solid #e2edf2;border-bottom:1px solid #e2edf2}
+.strong-control .range-row{margin:0}
+.status{padding:11px 12px;border-radius:12px;background:#edf6f8;font-size:13px;min-height:44px;margin-top:12px;color:#365b65;white-space:pre-line}
+.status.error{background:#fff0e7;color:#8f472d}
+.status.loading{background:#fdf1dd;color:#80531c}
+.loader{display:inline-block;width:13px;height:13px;border:2px solid #d4af6e;border-right-color:transparent;border-radius:50%;animation:spin .75s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.save-box{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.save-note{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 0}
+.privacy{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:13px;line-height:1.6;padding:14px 5px 0}
+.privacy svg{width:18px;height:18px;flex-shrink:0;color:var(--accent)}
+details{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.65}
+summary{cursor:pointer;font-weight:750}
+details a{color:var(--accent-dark);overflow-wrap:anywhere}
+.footer{text-align:center;margin-top:28px;font-size:13px;color:var(--muted)}
+@media(max-width:760px){header{padding:14px 16px 6px}.brand{font-size:18px}.brandmark{width:30px;height:30px}main{padding:11px 12px 28px}.intro{padding:9px 4px 17px}.workspace{grid-template-columns:1fr;gap:12px}.panel{padding:13px;border-radius:20px}.preview,.empty{min-height:226px}.empty-icon{width:82px;height:82px}.empty-icon svg{width:49px;height:49px}.empty strong{font-size:19px}.empty p{font-size:13px}.style-grid{gap:7px}.tabs button{padding:6px 10px}.note{font-size:12px}.style-card strong{font-size:13px}.ai-grid .swatch{aspect-ratio:2.4}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="brandmark">m.</span>mocataro</div><span class="pill">写真加工 · 実験版</span></header>
+<main>
+<section class="intro"><h1>写真アトリエ</h1><p>撮った写真をイラストに変身させよう。</p></section>
+<div class="workspace">
+<section class="panel" aria-label="写真と加工結果">
+<div class="panel-top"><h2>プレビュー</h2><span class="note" id="imageInfo">写真を選ぼう</span></div>
+<div class="preview" id="preview">
+<div class="empty" id="empty">
+<div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="13" width="36" height="27" rx="5"/><path d="M15 13l3-6h12l3 6"/><circle cx="24" cy="26.5" r="8"/><path d="M36 18h1"/></svg></div>
+<strong>写真を準備しよう！</strong><p>カメラで撮影するか、好きな写真を選んでね。</p>
+</div>
+<canvas id="previewCanvas" aria-label="加工画像のプレビュー" hidden></canvas><span id="labelLeft" class="image-label" hidden>もとの写真</span><span id="labelRight" class="image-label right" hidden>加工後</span>
+</div>
+<div class="action-group">
+<button class="btn primary" id="cameraBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="15" rx="3"/><path d="M7 6l2-3h6l2 3"/><circle cx="12" cy="13.5" r="4"/></svg>写真を撮る</button>
+<button class="btn secondary" id="galleryBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg>写真を選ぶ</button>
+</div>
+<input type="file" id="cameraInput" accept="image/*" capture="user" hidden>
+<input type="file" id="galleryInput" accept="image/*" hidden>
+<div class="compare-wrap" id="compareWrap" hidden>
+<div class="compare-row"><div class="tabs" aria-label="表示モード"><button data-view="original">もとの写真</button><button data-view="result" class="active">加工後</button><button data-view="split">比較</button></div><button id="clearBtn" class="btn secondary" style="min-height:35px;font-size:12px;padding:5px 9px">クリア</button></div>
+<div class="range-row" id="splitWrap" hidden><label for="split">比較位置</label><input id="split" type="range" min="0" max="100" value="50"></div>
+</div>
+<div class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 4v6c0 5-3.2 8-8 10-4.8-2-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><div>写真は端末内だけで加工します。外部サーバーへの送信・会員登録は不要です。</div></div>
+</section>
+<section class="panel" aria-label="加工スタイル">
+<div class="panel-top"><h2>どんな絵にする？</h2><span class="note">スタイルを選択</span></div>
+<div class="style-section">
+<div class="section-label"><span>すぐに加工</span><span>画像フィルター</span></div>
+<div class="style-grid" id="filterGrid">
+<button class="style-card active" data-style="cartoon" aria-pressed="true"><span class="swatch cartoon"></span><strong>漫画風</strong></button>
+<button class="style-card" data-style="pencil" aria-pressed="false"><span class="swatch pencil"></span><strong>鉛筆画</strong></button>
+<button class="style-card" data-style="water" aria-pressed="false"><span class="swatch water"></span><strong>水彩風</strong></button>
+<button class="style-card" data-style="pixel" aria-pressed="false"><span class="swatch pixel"></span><strong>ドット絵</strong></button>
+<button class="style-card" data-style="pop" aria-pressed="false"><span class="swatch pop"></span><strong>ポップアート</strong></button>
+<button class="style-card" data-style="mono" aria-pressed="false"><span class="swatch mono"></span><strong>白黒漫画風</strong></button>
+</div></div>
+<div class="style-section">
+<div class="section-label"><span>AIで画風を変える</span><span>初回は読込が必要</span></div>
+<div class="style-grid ai-grid">
+<button class="style-card" data-style="candy" aria-pressed="false"><span class="swatch candy"></span><strong>AI カラフル絵画</strong><small>色鮮やかな筆致</small></button>
+<button class="style-card" data-style="mosaic" aria-pressed="false"><span class="swatch mosaic"></span><strong>AI モザイク絵画</strong><small>タイルのような画風</small></button>
+</div>
+</div>
+<div class="strong-control"><div class="range-row"><label for="strength">加工の強さ</label><input id="strength" type="range" min="0" max="100" value="100" disabled><span id="strengthValue" class="note">100%</span></div></div>
+<div class="status" id="status" role="status" aria-live="polite">まずは写真を選ぶか、撮影してね。</div>
+<button class="btn primary" id="applyBtn" style="width:100%;margin-top:12px" disabled>加工する</button>
+<div class="save-box">
+<button class="btn secondary" id="downloadBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNGを保存</button>
+<button class="btn secondary" id="shareBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 11v10h14V11"/></svg>共有・写真保存</button>
+</div>
+<p class="save-note">iPhoneは「共有・写真保存」から「画像を保存」を選べる場合があります。対応していない場合はPNG保存を使ってね。</p>
+<details><summary>AI加工について</summary><p>AI加工は学習済みのFast Neural Style Transferを使用します。初回のみ外部配布元からAI実行ライブラリとモデル（1種類約6.7MB）を読み込みます。写真は送信しません。AIは256px四方に収めて処理し、元の縦横比のまま出力します。画質・速度は端末によって異なります。読み込みに失敗しても通常の画像フィルターは利用できます。</p><p>モデル：<a href="https://huggingface.co/onnxmodelzoo/candy-9" target="_blank" rel="noopener noreferrer">Candy</a>・<a href="https://huggingface.co/onnxmodelzoo/mosaic-9" target="_blank" rel="noopener noreferrer">Mosaic</a>（Apache 2.0）<br>実行環境：<a href="https://onnxruntime.ai/" target="_blank" rel="noopener noreferrer">ONNX Runtime Web</a></p></details>
+</section>
+</div>
+<div class="footer">mocataro 写真アトリエ</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const preview=$('previewCanvas'), original=document.createElement('canvas'), processed=document.createElement('canvas'), result=document.createElement('canvas');
+const ctx=(canvas)=>canvas.getContext('2d',{willReadFrequently:true});
+const names={cartoon:'漫画風',pencil:'鉛筆画',water:'水彩風',pixel:'ドット絵',pop:'ポップアート',mono:'白黒漫画風',candy:'AI カラフル絵画',mosaic:'AI モザイク絵画'};
+const models={candy:'https://huggingface.co/onnxmodelzoo/candy-9/resolve/main/candy-9.onnx',mosaic:'https://huggingface.co/onnxmodelzoo/mosaic-9/resolve/main/mosaic-9.onnx'};
+let current='cartoon', applied=null, view='result', loaded=false,busy=false, ortPromise=null, activeSession=null, activeModel=null, pngBlob=null, encodeVersion=0;
+const buttons=[...document.querySelectorAll('[data-style]')];
+const clamp=v=>Math.max(0,Math.min(255,v));
+const lum=(r,g,b)=>.299*r+.587*g+.114*b;
+function setStatus(message, kind=''){const s=$('status');s.className='status'+(kind?' '+kind:'');s.replaceChildren();if(kind==='loading'){const spinner=document.createElement('span');spinner.className='loader';spinner.setAttribute('aria-hidden','true');s.append(spinner);}s.append(document.createTextNode(message));}
+function updateControls(){for(const b of buttons){b.disabled=busy;b.classList.toggle('active',b.dataset.style===current);b.setAttribute('aria-pressed',String(b.dataset.style===current));}$('cameraBtn').disabled=busy;$('galleryBtn').disabled=busy;$('clearBtn').disabled=busy;$('applyBtn').disabled=!loaded||busy;$('applyBtn').textContent=busy?'加工中…':(models[current]?'AIで加工する':'加工する');$('strength').disabled=!loaded||!applied||busy;$('downloadBtn').disabled=!applied||busy||!pngBlob;$('shareBtn').disabled=!applied||busy||!pngBlob;}
+function setView(next){view=next;document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===next);b.setAttribute('aria-pressed',String(b.dataset.view===next));});$('splitWrap').hidden=view!=='split';drawPreview();}
+function drawPreview(){if(!loaded)return;preview.width=original.width;preview.height=original.height;const g=ctx(preview),w=preview.width,h=preview.height;g.drawImage(view==='original'||!applied?original:result,0,0,w,h);if(view==='split'&&applied){const x=Math.round(w*Number($('split').value)/100);g.save();g.beginPath();g.rect(0,0,x,h);g.clip();g.drawImage(original,0,0);g.restore();g.strokeStyle='#fff';g.lineWidth=Math.max(2,w/220);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}$('labelLeft').hidden=view!=='split'&&view!=='original';$('labelRight').hidden=!applied||view==='original';}
+function refreshBlob(){const version=++encodeVersion;pngBlob=null;updateControls();result.toBlob(blob=>{if(version===encodeVersion){pngBlob=blob;updateControls();if(!blob)setStatus('PNGの作成に失敗しました。もう一度加工してください。','error');}},'image/png');}
+function blend(){if(!applied)return;result.width=original.width;result.height=original.height;const g=ctx(result);g.drawImage(original,0,0);g.globalAlpha=Number($('strength').value)/100;g.drawImage(processed,0,0,result.width,result.height);g.globalAlpha=1;drawPreview();refreshBlob();}
+function nextFrame(){return new Promise(r=>setTimeout(r,30));}
+function reset(){loaded=false;applied=null;pngBlob=null;++encodeVersion;for(const c of [original,processed,result,preview]){c.width=c.height=1;}$('empty').hidden=false;preview.hidden=true;$('preview').classList.remove('has-image');$('compareWrap').hidden=true;$('labelLeft').hidden=true;$('labelRight').hidden=true;$('imageInfo').textContent='写真を選ぼう';$('strength').value='100';$('strengthValue').textContent='100%';setStatus('まずは写真を選ぶか、撮影してね。');updateControls();}
+async function loadPhoto(file){
+ if(!file||busy)return;busy=true;updateControls();setStatus('写真を読み込んでいます…','loading');let bitmap=null,url=null;
+ try{
+   let img;try{bitmap=await createImageBitmap(file);img=bitmap;}catch(e){url=URL.createObjectURL(file);img=new Image();img.src=url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('この形式の写真は読み込めません。'));if(img.complete&&img.naturalWidth)resolve();});}
+   const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)throw new Error('画像を読み込めませんでした。');
+   const scale=Math.min(1,1200/Math.max(w,h));original.width=Math.max(1,Math.round(w*scale));original.height=Math.max(1,Math.round(h*scale));const g=ctx(original);g.fillStyle='#fff';g.fillRect(0,0,original.width,original.height);g.drawImage(img,0,0,original.width,original.height);
+   loaded=true;applied=null;pngBlob=null;++encodeVersion;$('empty').hidden=true;preview.hidden=false;$('preview').classList.add('has-image');$('compareWrap').hidden=false;$('imageInfo').textContent=original.width+' × '+original.height+' px';setView('original');setStatus('写真を読み込みました。スタイルを選んで加工しよう。');
+ }catch(e){setStatus(e.message+' JPEGまたはPNGの写真でお試しください。','error');}finally{if(bitmap)bitmap.close?.();if(url)URL.revokeObjectURL(url);busy=false;updateControls();}
+ if(loaded&&!applied&&!models[current])await apply();
+}
+function scaledSource(max=750){const c=document.createElement('canvas'),scale=Math.min(1,max/Math.max(original.width,original.height));c.width=Math.max(1,Math.round(original.width*scale));c.height=Math.max(1,Math.round(original.height*scale));ctx(c).drawImage(original,0,0,c.width,c.height);return c;}
+function boxBlur(src,w,h,r){
+ const tmp=new Float32Array(w*h*3),out=new Uint8ClampedArray(w*h*3),d=2*r+1; 
+ for(let y=0;y<h;y++)for(let c=0;c<3;c++){let sum=0;for(let dx=-r;dx<=r;dx++)sum+=src[(y*w+Math.max(0,Math.min(w-1,dx)))*4+c];for(let x=0;x<w;x++){tmp[(y*w+x)*3+c]=sum/d;sum+=src[(y*w+Math.min(w-1,x+r+1))*4+c]-src[(y*w+Math.max(0,x-r))*4+c];}}
+ for(let x=0;x<w;x++)for(let c=0;c<3;c++){let sum=0;for(let dy=-r;dy<=r;dy++)sum+=tmp[(Math.max(0,Math.min(h-1,dy))*w+x)*3+c];for(let y=0;y<h;y++){out[(y*w+x)*3+c]=sum/d;sum+=tmp[(Math.min(h-1,y+r+1)*w+x)*3+c]-tmp[(Math.max(0,y-r)*w+x)*3+c];}}
+ return out;
+}
+function edgePreserve(src,smooth,w,h){const out=new Float32Array(w*h*3);for(let i=0;i<w*h;i++){const j=i*4,k=i*3;const delta=(Math.abs(src[j]-smooth[k])+Math.abs(src[j+1]-smooth[k+1])+Math.abs(src[j+2]-smooth[k+2]))/3;const weight=Math.min(.82,Math.max(0,(delta-12)/75));for(let c=0;c<3;c++)out[k+c]=smooth[k+c]*(1-weight)+src[j+c]*weight;}return out;}
+function filter(style,source=original,target=processed,max=840){
+ const c=document.createElement('canvas'),scale=Math.min(1,max/Math.max(source.width,source.height));c.width=Math.max(1,Math.round(source.width*scale));c.height=Math.max(1,Math.round(source.height*scale));const g=ctx(c),w=c.width,h=c.height;g.drawImage(source,0,0,w,h);
+ target.width=source.width;target.height=source.height;const out=ctx(target);
+ if(style==='pixel'){
+  const tiny=document.createElement('canvas'),dim=Math.max(20,Math.round(Math.max(w,h)/9));tiny.width=Math.max(1,Math.round(w/Math.max(w,h)*dim));tiny.height=Math.max(1,Math.round(h/Math.max(w,h)*dim));const q=ctx(tiny);q.imageSmoothingEnabled=true;q.drawImage(c,0,0,tiny.width,tiny.height);const img=q.getImageData(0,0,tiny.width,tiny.height);for(let i=0;i<img.data.length;i+=4)for(let k=0;k<3;k++)img.data[i+k]=Math.round(img.data[i+k]/36)*36;q.putImageData(img,0,0);out.imageSmoothingEnabled=false;out.drawImage(tiny,0,0,target.width,target.height);out.imageSmoothingEnabled=true;return;
+ }
+ const img=g.getImageData(0,0,w,h),src=img.data,blur=boxBlur(src,w,h,style==='pencil'?Math.max(4,Math.round(Math.max(w,h)/65)):style==='water'?4:3),soft=edgePreserve(src,blur,w,h),gray=new Float32Array(w*h);
+ for(let i=0;i<w*h;i++)gray[i]=lum(soft[i*3],soft[i*3+1],soft[i*3+2]);
+ const levels=style==='pop'?4:style==='water'?10:7, step=255/(levels-1), ink=s=>Math.max(0,Math.min(1,(s-11)/48));
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x,j=i*4,k=i*3;
+  const e=Math.abs(gray[y*w+Math.max(0,x-1)]-gray[y*w+Math.min(w-1,x+1)])+Math.abs(gray[Math.max(0,y-1)*w+x]-gray[Math.min(h-1,y+1)*w+x]);
+  let rr,gg,bb;
+  if(style==='pencil'){
+   const a=lum(src[j],src[j+1],src[j+2]),b=lum(blur[k],blur[k+1],blur[k+2]);const dodge=Math.min(255,255*a/Math.max(b,1));const grain=((x*37+y*17)%13)-6;rr=gg=bb=clamp(dodge-ink(e)*34+grain);
+  }else if(style==='mono'){
+   const l=gray[i],v=l>195?255:l>135?211:l>80?154:60;const dots=(l>80&&l<185&&((x%5-2)**2+(y%5-2)**2<3))?25:0;rr=gg=bb=v*(1-.88*ink(e))-dots;
+  }else{
+   const saturation=style==='pop'?1.65:style==='water'?1.08:1.35, light=style==='water'?21:style==='pop'?8:4, edgeAmount=style==='water'?.24:style==='pop'?.67:.82;const l=gray[i];let rgb=[];
+   for(let ch=0;ch<3;ch++){let v=clamp(l+(soft[k+ch]-l)*saturation+light);v=Math.round(v/step)*step;if(style==='water')v=.82*v+.18*255+(((x*29+y*31)%9)-4)*.65;rgb[ch]=v*(1-edgeAmount*ink(e));}
+   [rr,gg,bb]=rgb;
+  }
+  src[j]=clamp(rr);src[j+1]=clamp(gg);src[j+2]=clamp(bb);src[j+3]=255;
+ }
+ g.putImageData(img,0,0);out.imageSmoothingEnabled=true;out.drawImage(c,0,0,target.width,target.height);
+}
+function renderThumbnails(){if(!loaded)return;for(const b of buttons){if(models[b.dataset.style])continue;const swatch=b.querySelector('.swatch');const c=document.createElement('canvas');const thumb=document.createElement('canvas');thumb.width=132;thumb.height=82;const g=ctx(thumb),s=Math.max(thumb.width/original.width,thumb.height/original.height);g.drawImage(original,(thumb.width-original.width*s)/2,(thumb.height-original.height*s)/2,original.width*s,original.height*s);filter(b.dataset.style,thumb,c,132);swatch.replaceChildren(c);}}
+function loadOrt(){
+ if(window.ort)return Promise.resolve(window.ort);
+ if(ortPromise)return ortPromise;
+ ortPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js';script.crossOrigin='anonymous';const timeout=setTimeout(()=>{script.remove();reject(new Error('AIライブラリの読み込みがタイムアウトしました。'));},45000);script.onload=()=>{clearTimeout(timeout);window.ort?resolve(window.ort):reject(new Error('AIライブラリを初期化できませんでした。'));};script.onerror=()=>{clearTimeout(timeout);reject(new Error('AIライブラリを読み込めませんでした。'));};document.head.append(script);}).catch(e=>{ortPromise=null;throw e;});return ortPromise;
+}
+async function aiFilter(style){
+ setStatus('AIライブラリを読み込んでいます…（初回のみ）','loading');const ort=await loadOrt();ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+ if(!activeSession||activeModel!==style){
+  if(activeSession){await activeSession.release();activeSession=null;activeModel=null;}
+  setStatus('AIモデルを読み込んでいます…（約6.7MB）','loading');
+  const controller=new AbortController();const deadline=setTimeout(()=>controller.abort(),90000);let bytes;
+  try{const response=await fetch(models[style],{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw new Error('AIモデルをダウンロードできませんでした。');bytes=await response.arrayBuffer();}finally{clearTimeout(deadline);}
+  activeSession=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});activeModel=style;
+ }
+ setStatus('AIが写真を加工しています… しばらく待ってね。','loading');await nextFrame();
+ const c=document.createElement('canvas'),size=256;c.width=c.height=size;const g=ctx(c);
+ const s=Math.min(size/original.width,size/original.height),w=Math.max(1,Math.round(original.width*s)),h=Math.max(1,Math.round(original.height*s)),x=Math.floor((size-w)/2),y=Math.floor((size-h)/2);
+ // Extend the edge pixels into the padding to avoid introducing a harsh border.
+ g.drawImage(original,x,y,w,h);
+ if(x>0)g.drawImage(c,x,y,1,h,0,y,x,h);if(x+w<size)g.drawImage(c,x+w-1,y,1,h,x+w,y,size-x-w,h);
+ if(y>0)g.drawImage(c,0,y,size,1,0,0,size,y);if(y+h<size)g.drawImage(c,0,y+h-1,size,1,0,y+h,size,size-y-h);
+ const raw=g.getImageData(0,0,size,size).data,n=size*size,input=new Float32Array(n*3);
+ for(let i=0;i<n;i++){input[i]=raw[4*i];input[i+n]=raw[4*i+1];input[i+2*n]=raw[4*i+2];}
+ const tensor=new ort.Tensor('float32',input,[1,3,size,size]);
+ const prediction=await activeSession.run({[activeSession.inputNames[0]]:tensor});const t=prediction[activeSession.outputNames[0]],d=t.data,oh=t.dims[2],ow=t.dims[3],len=oh*ow;
+ if(t.dims.length!==4||t.dims[1]!==3||!oh||!ow||d.length!==len*3)throw new Error('AI結果の画像形式に対応していません。');
+ const out=document.createElement('canvas');out.width=ow;out.height=oh;const o=ctx(out),id=o.createImageData(ow,oh);
+ for(let i=0;i<len;i++){id.data[4*i]=clamp(d[i]);id.data[4*i+1]=clamp(d[i+len]);id.data[4*i+2]=clamp(d[i+len*2]);id.data[4*i+3]=255;}o.putImageData(id,0,0);
+ processed.width=original.width;processed.height=original.height;const p=ctx(processed);p.imageSmoothingEnabled=true;p.drawImage(out,x*ow/size,y*oh/size,w*ow/size,h*oh/size,0,0,processed.width,processed.height);
+ tensor.dispose?.();for(const value of Object.values(prediction))value.dispose?.();
+}
+async function apply(){
+ if(!loaded||busy)return;const style=current;busy=true;updateControls();setStatus(names[style]+'に加工しています…','loading');await nextFrame();
+ try{if(models[style])await aiFilter(style);else filter(style);applied=style;setView('result');blend();setStatus(names[style]+'が完成！ PNGで保存できます。');}
+ catch(e){console.warn('Processing failed',e);setStatus((models[style]?'AI加工ができませんでした。通信や端末の状態を確認して再試行してください。通常の加工も試せます。':'加工できませんでした。もう一度お試しください。')+(applied?'（前回の加工結果は保持しています）':''),'error');}
+ finally{busy=false;updateControls();}
+}
+$('cameraBtn').onclick=()=>$('cameraInput').click();$('galleryBtn').onclick=()=>$('galleryInput').click();
+for(const id of ['cameraInput','galleryInput'])$(id).addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(f){await loadPhoto(f);if(loaded)renderThumbnails();}});
+for(const b of buttons)b.addEventListener('click',()=>{current=b.dataset.style;updateControls();if(!loaded){setStatus('「'+names[current]+'」を選択中。写真を読み込んでね。');return;}if(models[current])setStatus('「AIで加工する」を押してね。初回はAIモデルをダウンロードします。');else apply();});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('split').oninput=drawPreview;$('strength').oninput=()=>{$('strengthValue').textContent=$('strength').value+'%';blend();};
+$('applyBtn').onclick=apply;
+$('clearBtn').onclick=()=>{if(busy)return;reset();for(const b of buttons)b.querySelector('.swatch').replaceChildren();};
+function filename(){return 'mocataro-'+(applied||'photo')+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';}
+function download(){if(!pngBlob)return;const url=URL.createObjectURL(pngBlob),a=document.createElement('a');a.href=url;a.download=filename();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus('PNGの保存を開始しました。ダウンロード先を確認してね。');}
+$('downloadBtn').onclick=download;
+$('shareBtn').onclick=async()=>{if(!pngBlob)return;const file=new File([pngBlob],filename(),{type:'image/png'});try{if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'mocataro 写真アトリエ'});setStatus('共有メニューを閉じました。保存先を確認してね。');}else{download();setStatus('このブラウザは画像共有に非対応のため、PNG保存を開始しました。');}}catch(e){if(e.name!=='AbortError'){download();setStatus('画像共有ができなかったため、PNG保存を開始しました。');}}};
+updateControls();
+</script>
+</body>
+</html>
