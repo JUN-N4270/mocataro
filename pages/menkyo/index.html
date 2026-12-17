@@ -1,155 +1,25 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EAF6FC">
-<meta name="description" content="写真の人物をAIで切り抜き、青い背景に変更するmocataroの無料写真加工アプリ">
-<title>背景ブルー加工 | mocataro</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ごほうび免許証 | mocataro</title>
 <style>
-*{box-sizing:border-box}
-:root{--bg:#EAF6FC;--ink:#34505F;--accent:#197c88;--muted:#567483;--line:#cce1eb}
-body{margin:0;padding:20px 14px max(32px,env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
-main{max-width:730px;margin:auto}
-header{text-align:center;padding:12px 0 24px}
-.logo{font-size:23px;font-weight:900;letter-spacing:1.5px;margin-bottom:10px}
-h1{font-size:clamp(28px,7vw,40px);line-height:1.25;margin:0;letter-spacing:-.035em}
-header p{font-size:15px;margin:9px 0 0;color:var(--muted)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:23px;padding:18px;box-shadow:0 7px 24px #34505f0b;margin-bottom:13px}
-h2{font-size:17px;line-height:1.35;margin:0 0 12px}
-button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:13px;font-weight:800;min-height:48px;padding:11px 10px;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0b472;outline-offset:3px}
-button:disabled{opacity:.43;cursor:not-allowed}
-.primary{background:var(--accent);color:white}
-.primary:active:not(:disabled){background:#136570}
-.secondary{background:#fff;border:1.5px solid #a8cddc}
-.actions,.save-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.actions svg{width:19px;height:19px;vertical-align:-4px;margin-right:4px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.empty{min-height:195px;border:2px dashed #b2d4df;border-radius:18px;background:linear-gradient(140deg,#edf8fb,#edf8f3);display:grid;place-content:center;text-align:center;padding:22px;margin-bottom:13px;color:var(--muted)}
-.empty svg{width:54px;height:54px;margin:0 auto 10px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.empty strong{font-size:18px;color:var(--ink)}
-.empty p{font-size:14px;margin:4px 0}
-.preview{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;margin-bottom:13px}
-.preview.single{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto}
-figure{margin:0;min-width:0;text-align:center}
-figcaption{font-size:13px;font-weight:800;margin-bottom:6px}
-canvas{display:block;max-width:100%;width:100%;height:auto;border-radius:12px;background:#eef4f6}
-.preview.single canvas{width:auto;max-width:100%;max-height:52vh;margin:auto;object-fit:contain}
-[hidden]{display:none!important}
-.view-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#edf5f8;padding:4px;border-radius:12px;margin-bottom:12px}
-.view-tabs button{min-height:41px;background:transparent;font-size:13px;padding:7px 2px}
-.view-tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #34505f16;color:var(--accent)}
-.section{padding-top:17px;margin-top:17px;border-top:1px solid #e6eff3}
-.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.color-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;background:white;border:1.5px solid var(--line);padding:8px 2px;font-size:12px;line-height:1.35}
-.color-option.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:#f0faf8}
-.swatch{width:32px;height:32px;border-radius:50%;background:var(--swatch);border:1px solid #0001;margin-bottom:5px}
-.custom-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}
-.custom-row input{width:50px;height:35px;padding:2px;border:1px solid var(--line);border-radius:8px;background:white}
-.custom-row output{font-family:monospace;color:var(--muted);margin-left:auto}
-.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mode-option{background:white;border:1.5px solid var(--line);text-align:left;font-size:14px;padding:10px 12px}
-.mode-option small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
-.mode-option.active{border-color:var(--accent);background:#e6f5f4;box-shadow:0 0 0 1px var(--accent)}
-.range-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px;font-size:14px;font-weight:800}
-.range-head output{font-size:12px;color:var(--accent)}
-input[type=range]{width:100%;margin:8px 0;accent-color:var(--accent);min-height:28px;cursor:pointer}
-.range-labels{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted)}
-.reset{min-height:35px;font-size:13px;background:#edf5f8;margin-top:9px;padding:5px 13px}
-.status{background:#eef7fa;border-radius:12px;margin-top:12px;padding:12px 13px;font-size:14px;min-height:45px;white-space:pre-line;overflow-wrap:anywhere}
-.status.error{color:#a54126;background:#fff1e8}
-.status.success{color:#216c59;background:#e9f8ef}
-.status.loading{color:#845a22;background:#fff4df}
-.loader{width:15px;height:15px;border:2px solid #d8b273;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:7px;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.retry{width:100%;margin-top:10px}
-.save-row{margin-top:11px}
-.small{font-size:12px;color:var(--muted);margin:9px 0 0}
-.privacy{font-size:13px;margin:15px 3px;color:var(--muted);text-align:center}
-details{font-size:13px;margin-top:12px;color:var(--muted)}
-summary{cursor:pointer;font-weight:800;min-height:30px}
-details a{color:var(--accent);overflow-wrap:anywhere}
-footer{text-align:center;font-size:12px;color:var(--muted);margin-top:25px}
-@media(min-width:600px){.panel{padding:23px}.empty{min-height:240px}}
-@media(max-width:350px){.panel{padding:13px}.color-option{font-size:11px}.mode-option{padding:8px}}
-@media(prefers-reduced-motion:reduce){.loader{animation:none}}
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:22px;color:#183653;background:#f2f6fa;font:15px/1.6 system-ui,sans-serif}header,.row{display:flex;align-items:center;gap:10px}header{margin-bottom:20px}header b{color:#13649d;font-size:21px}h1{font-size:18px;margin:0;border-left:1px solid #bbcede;padding-left:12px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:start}aside{position:sticky;top:0;background:#f2f6fa;padding:12px 0;z-index:1}canvas{display:block;width:100%;border-radius:4% / 6.35%;box-shadow:0 8px 24px #18365322;margin-bottom:20px}section{padding:20px;border-radius:18px;background:white;margin-bottom:16px;border:1px solid #deE7ef}h2{font-size:18px;margin:0 0 12px}button,input,textarea{font:inherit;font-size:16px;color:inherit;border-radius:11px;border:1px solid #bfd1e2;background:white;padding:10px;min-width:0}button{cursor:pointer;font-weight:bold;color:#195d91;flex:1}button:disabled{opacity:.5}button[aria-pressed=true],.primary{background:#185b97;color:white;border-color:#185b97}label{display:block;margin-top:11px;font-weight:600}input,textarea{display:block;width:100%;font-weight:400;margin-top:4px}input[type=range]{padding:0;accent-color:#156198;margin:8px 0;height:26px}output{float:right;color:#256093}small,.status,p{font-size:13px;color:#526881}.status{margin:10px 0;white-space:pre-line}.error{color:#ac3924}summary{cursor:pointer;font-weight:bold;margin:14px 0}#reset{font-size:14px;padding:6px 12px}p{text-align:center} [hidden]{display:none}
+@media(max-width:800px){main{display:block}body{padding:0 12px 20px;max-width:620px}header{margin:12px 0 0}canvas{margin:0 auto 12px;width:min(100%,60vh)}aside{padding:10px 0}section{padding:16px}aside p{display:none}button{font-size:14px}}
+@media(max-height:480px){aside{position:static}}
 </style>
-</head>
-<body>
-<main>
-<header>
-<div class="logo">mocataro</div>
-<h1>背景ブルー加工</h1>
-<p>人物はそのまま、背景を青に。</p>
-</header>
-<section class="panel">
-<h2>写真を選ぶ</h2>
-<div class="empty" id="empty">
-<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="28" rx="5"/><path d="M15 13l4-7h10l4 7"/><circle cx="24" cy="27" r="8"/><path d="M35 19h1"/></svg>
-<strong>人物が写った写真を選んでね！</strong>
-<p>撮影または写真を選ぶだけで自動加工。</p>
-</div>
-<div class="view-tabs" id="viewTabs" role="group" aria-label="写真の表示" hidden>
-<button data-view="result" aria-pressed="true">加工後</button>
-<button data-view="original" aria-pressed="false">元の写真</button>
-<button data-view="both" aria-pressed="false">比較</button>
-</div>
-<div class="preview single" id="preview" hidden>
-<figure id="beforeFigure"><figcaption>元の写真</figcaption><canvas id="before" aria-label="元の写真"></canvas></figure>
-<figure id="afterFigure" hidden><figcaption>加工後</figcaption><canvas id="after" aria-label="青い背景に加工した写真"></canvas></figure>
-</div>
-<div class="actions">
-<button class="primary" id="cameraBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M7 6l2-3h6l2 3"/><circle cx="12" cy="13.5" r="4"/></svg>写真を撮る</button>
-<button class="secondary" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg>写真を選ぶ</button>
-</div>
-<input id="cameraInput" type="file" accept="image/*" capture="user" hidden>
-<input id="photoInput" type="file" accept="image/*" hidden>
-<div class="section">
-<h2>背景の色</h2>
-<div class="palette" role="group" aria-label="青の色合い">
-<button class="color-option active" data-color="#72BFF4" aria-pressed="true"><span class="swatch" style="--swatch:#72BFF4"></span>水色</button>
-<button class="color-option" data-color="#2196F3" aria-pressed="false"><span class="swatch" style="--swatch:#2196F3"></span>青空</button>
-<button class="color-option" data-color="#0000FF" aria-pressed="false"><span class="swatch" style="--swatch:#0000FF"></span>純青</button>
-<button class="color-option" data-color="#185BBC" aria-pressed="false"><span class="swatch" style="--swatch:#185BBC"></span>濃い青</button>
-</div>
-<div class="custom-row"><label for="customColor">好きな色</label><input id="customColor" type="color" value="#72bff4"><output id="colorValue">#72BFF4</output></div>
-</div>
-<div class="section">
-<h2>切り抜きモード</h2>
-<div class="mode-row" role="group" aria-label="切り抜きモード">
-<button class="mode-option" data-mode="standard" aria-pressed="false">標準<small>軽量・すばやく加工</small></button>
-<button class="mode-option active" data-mode="detail" aria-pressed="true">細部重視<small>髪・服などを分類</small></button>
-</div>
-<p class="small">人物を検出できないときは、自動でもう一方のモードを試します。</p>
-</div>
-<div class="section" id="adjustments">
-<h2>切り抜きの微調整</h2>
-<div class="range-head"><label for="trim">人物の残し具合</label><output id="trimValue">標準</output></div>
-<input id="trim" type="range" min="-5" max="5" value="0" step="1">
-<div class="range-labels"><span>人物を多く残す</span><span>背景を多く消す</span></div>
-<div class="range-head" style="margin-top:14px"><label for="softness">境界のぼかし</label><output id="softnessValue">標準</output></div>
-<input id="softness" type="range" min="0" max="100" value="60" step="5">
-<div class="range-labels"><span>くっきり</span><span>なめらか</span></div>
-<button id="resetEdges" class="reset" type="button">調整をリセット</button>
-</div>
-<div id="status" class="status" role="status" aria-live="polite">写真を選んでスタート！</div>
-<button id="retryBtn" class="secondary retry" hidden>もう一度切り抜く</button>
-<div class="save-row">
-<button id="saveBtn" class="primary" disabled>PNGで保存</button>
-<button id="shareBtn" class="secondary" disabled>共有・写真に保存</button>
-</div>
-<p class="small">iPhoneでは共有メニューから「画像を保存」を選べます。ブラウザによっては「ファイル」に保存されます。</p>
-</section>
-<p class="privacy">写真の加工は端末内で行います。写真のアップロードやアカウント登録は不要です。</p>
-<details>
-<summary>動作について</summary>
-<p>最初の加工時に無料のAIモデルとライブラリを取得するため、インターネット接続が必要です。人物以外の切り抜きや複雑な髪の輪郭は正確に加工できないことがあります。画像の長辺が2560pxを超える場合は縮小します。</p>
-<p>AI: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter" target="_blank" rel="noopener noreferrer">MediaPipe Image Segmenter</a></p>
-</details>
-<footer>mocataro</footer>
-</main>
+<header><b>mocataro</b><h1>ごほうび免許証</h1></header>
+<main><aside><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas>
+<div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
+<div><section><h2>顔写真</h2><input hidden type=file accept="image/*" id="cameraInput" capture="user"><input hidden type=file accept="image/*" id="photoInput">
+<div class="row"><button id="photoBtn" class="primary">写真を選ぶ</button><button id="cameraBtn">カメラで撮る</button></div>
+<div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
+<label>左右<output id="v0"></output><input type=range id="r0" min="-100" max="100" value="0"></label><label>上下<output id="v1"></output><input type=range id="r1" min="-100" max="100" value="0"></label><label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
+<button id="reset">位置とサイズを戻す</button>
+<details><summary>切り抜きの微調整</summary><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
+<label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
+<section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
+<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
+<label>条件欄<textarea id="terms" rows="2" maxlength="60">九九をぜんぶ言えること
+毎日たのしく練習すること</textarea></label></section>
+<p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
 <script>
-'use strict';
 const $ = id => document.getElementById(id);
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
 const MODELS = {
@@ -160,8 +30,8 @@ const MAX_OUTPUT = 2560;
 const MAX_INPUT = 768;
 const photo = document.createElement('canvas');
 const maskCanvas = document.createElement('canvas');
-const before = $('before');
-const after = $('after');
+const before = document.createElement('canvas');
+const after = document.createElement('canvas');
 let hasPhoto = false, hasResult = false, busy = false;
 let selectedMode = 'detail', blue = '#72BFF4', viewMode = 'result';
 let segmenter = null, loadedMode = '', visionPromise = null;
@@ -188,19 +58,9 @@ function syncControls() {
   $('photoBtn').disabled = busy;
   modeButtons.forEach(b => b.disabled = busy);
   $('retryBtn').disabled = busy;
-  $('saveBtn').disabled = busy || !resultBlob;
-  $('shareBtn').disabled = busy || !resultBlob;
+  $('saveBtn').disabled = busy || !resultBlob || !hasResult;
+  $('shareBtn').disabled = busy || !resultBlob || !hasResult;
   $('shareBtn').hidden = typeof navigator.share !== 'function';
-}
-function applyView() {
-  $('empty').hidden = hasPhoto;
-  $('preview').hidden = !hasPhoto;
-  $('viewTabs').hidden = !hasResult;
-  const current = hasResult ? viewMode : 'original';
-  $('preview').classList.toggle('single', current !== 'both');
-  $('beforeFigure').hidden = current === 'result';
-  $('afterFigure').hidden = !hasResult || current === 'original';
-  viewButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === current)));
 }
 function invalidateRender() {
   renderRevision++;
@@ -296,12 +156,6 @@ function inferMask(engine, mode) {
     input.width = input.height = 1;
   }
 }
-function syncAdjustmentLabels() {
-  const n = Number($('trim').value);
-  const s = Number($('softness').value);
-  $('trimValue').textContent = n === 0 ? '標準' : n < 0 ? '人物多め '+(-n) : '背景除去強め '+n;
-  $('softnessValue').textContent = s === 60 ? '標準' : s+'%';
-}
 function buildAlpha(mask, trim, softness) {
   const center = 0.5 + trim*0.055;
   const width = 0.06 + softness/100*0.9;
@@ -339,44 +193,56 @@ function compositeBlue(target, source, mask, color, trim=0, softness=60) {
   c.fillRect(0,0,target.width,target.height);
   c.globalCompositeOperation='source-over';
 }
-function drawResult() {
-  compositeBlue(after,photo,currentMask,blue,Number($('trim').value),Number($('softness').value));
-  hasResult = true;
-  applyView();
+const card=$('card'),ctx=card.getContext('2d'),navy='#184a83',ink='#172939';
+$('date').value=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+function paint(){
+ const c=ctx;
+ c.setTransform(2,0,0,2,0,0);
+ function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function label(t,x,y,size,max,color=ink,align='left'){
+ c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;c.font='bold '+size+'px "Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif';if(t)c.fillText(t,x,y,max)}
+ const val=id=>$(id).value.trim();
+ box(0,0,1080,680,'#fffefa');
+ for(let y=0;y<680;y+=9){c.strokeStyle='#edf4fa';c.lineWidth=1;c.beginPath();for(let x=0;x<=1080;x+=5)c.lineTo(x,y+5*Math.sin(x/21+y/20));c.stroke()}
+ c.lineWidth=4;c.strokeStyle=navy;c.beginPath();c.roundRect(14,14,1052,652,34);c.stroke();
+ label('★',46,69,52,62,'#d79b28');label(val('titleText'),115,69,54,639,navy);
+ box(787,43,244,51,navy);label('ごほうび用',909,69,30,213,'white','center');
+ box(44,116,992,4,navy);
+ for(const [y,key,id,h] of [[121,'氏　名','nameText',80],[201,'住　所','address',70],[271,'交　付','date',70],[409,'条　件','terms',120]]){
+ box(44,y,132,h,'#e2eef9');label(key,110,y+h/2,30,115,navy,'center');box(44,y+h-2,657,2,navy);
+ if(id==='terms'){
+ const lines=val(id).split('\n').slice(0,4);
+ if(val(id).split('\n').length>4)lines[3]=val(id).split('\n').slice(3).join(' ');
+ lines.forEach((l,i)=>label(l,192,y+(i+.5)*h/lines.length,Math.min(31,105/lines.length),498))
+ }else label(val(id),192,y+h/2,id==='nameText'?42:32,500)
+ }
+ box(44,351,657,56,'#f8d77a');label('★　がんばった証　・　ずっと有効　★',372,380,29,620,'#684413','center');
+ const x=728,y=135,w=308,h=394;
+ c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
+ const [dx,dy,z]=[0,1,2].map(i=>{let n=+$('r'+i).value;$('v'+i).value=n+'%';return n/100});
+ c.translate(x+w/2+w*dx,y+h/2+h*dy);
+ if(hasResult){let k=Math.max(w/after.width,h/after.height)*z;c.drawImage(after,-after.width*k/2,-after.height*k/2,after.width*k,after.height*k)}
+ else{c.scale(z,z);c.fillStyle='#eaf7ff';for(const [cy,r] of [[-42,78],[205,150]]){c.beginPath();c.arc(0,cy,r,0,Math.PI*2);c.fill()}}
+ c.restore();
+ box(44,551,992,3,navy);label('こども免許証',45,601,32,246,navy);label('MOCATARO',315,603,23,166,navy);
+ label(val('issuer'),916,601,34,413,ink,'right');
+ c.strokeStyle='#cb4838';c.lineWidth=4;c.strokeRect(943,565,78,78);
+ ['合','格','認','定'].forEach((t,i)=>label(t,965+i%2*34,588+Math.floor(i/2)*33,30,31,'#cb4838','center'));
 }
-function encodeResult(revision) {
-  after.toBlob(blob => {
-    if (revision !== renderRevision) return;
-    if (!blob) {
-      resultBlob = null;
-      status('PNGを作成できませんでした。もう一度お試しください。','error');
-      $('retryBtn').hidden = false;
-    } else {
-      resultBlob = blob;
-      status('加工完了！ '+after.width+' × '+after.height+' px のPNGで保存できます。','success');
-    }
-    syncControls();
-  },'image/png');
+function refresh(){
+ paint();clearTimeout(encodeTimer);resultBlob=null;syncControls();
+ const rev=++renderRevision;
+ encodeTimer=setTimeout(()=>card.toBlob(blob=>{if(rev!==renderRevision)return;resultBlob=blob;syncControls();if(!blob)status('保存画像を作成できませんでした。','error')},'image/png'),90)
 }
-function scheduleRender(immediate = false) {
-  if (!currentMask || !hasPhoto || busy) return;
-  invalidateRender();
-  const revision = renderRevision;
-  status('背景を合成しています…','loading');
-  const render = () => {
-    renderFrame = 0;
-    if (revision !== renderRevision) return;
-    try {
-      drawResult();
-      encodeTimer=setTimeout(() => {encodeTimer=0;encodeResult(revision);},100);
-    } catch (err) {
-      console.error(err);
-      hasResult=false;applyView();
-      status('背景を合成できませんでした。もう一度お試しください。','error');
-      $('retryBtn').hidden=false;
-    }
-  };
-  if(immediate) render(); else renderFrame = requestAnimationFrame(render);
+function resetPosition(){for(let i=0;i<3;i++)$('r'+i).value=i===2?100:0}
+$('reset').onclick=()=>{resetPosition();refresh()};
+$('fields').oninput=refresh;
+for(let i=0;i<3;i++)$('r'+i).oninput=refresh;
+for(const id of ['trim','softness'])$(id).oninput=()=>scheduleRender();
+function scheduleRender(){
+ if(!currentMask||busy)return;
+ compositeBlue(after,photo,currentMask,blue,+$('trim').value,+$('softness').value);
+ hasResult=true;refresh();status('切り抜き完了。写真の位置と大きさを調整できます。');
 }
 async function segmentCurrent(force = false) {
   if (!hasPhoto || busy) return;
@@ -385,7 +251,7 @@ async function segmentCurrent(force = false) {
   currentMask=null;
   hasResult=false;
   $('retryBtn').hidden=true;
-  applyView();
+  paint();
   busy=true;
   syncControls();
   try {
@@ -435,8 +301,8 @@ async function loadPhoto(file) {
     photo.getContext('2d').drawImage(temp,0,0);
     currentMask=null;masks.clear();hasResult=false;hasPhoto=true;
     after.width=after.height=1;
-    drawFit(photo,before,1200);
-    applyView();
+    resetPosition();
+    paint();
     $('retryBtn').hidden=true;
   } catch(err) {
     console.error(err);
@@ -448,17 +314,6 @@ async function loadPhoto(file) {
   }
   busy=false;syncControls();
   await segmentCurrent();
-}
-function selectColor(color, render = true) {
-  blue=color.toUpperCase();
-  $('customColor').value=blue;
-  $('colorValue').textContent=blue;
-  colorButtons.forEach(b=>{
-    const active=b.dataset.color===blue;
-    b.classList.toggle('active',active);
-    b.setAttribute('aria-pressed',String(active));
-  });
-  if(render) scheduleRender();
 }
 function selectMode(mode) {
   if(busy || mode===selectedMode || !MODELS[mode]) return;
@@ -476,7 +331,7 @@ function markMode(mode) {
 function makeFileName() {
   const d=new Date();
   const pad=n=>String(n).padStart(2,'0');
-  return 'mocataro_blue_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.png';
+  return 'mocataro_menkyo_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.png';
 }
 function savePng() {
   if(!resultBlob || busy) return;
@@ -501,23 +356,10 @@ async function sharePng() {
 }
 $('cameraBtn').addEventListener('click',()=>{$('cameraInput').value='';$('cameraInput').click();});
 $('photoBtn').addEventListener('click',()=>{$('photoInput').value='';$('photoInput').click();});
-for(const input of [$('cameraInput'),$('photoInput')]){
-  input.addEventListener('change',()=>{if(input.files?.[0]) void loadPhoto(input.files[0]);});
-}
-colorButtons.forEach(b=>b.addEventListener('click',()=>selectColor(b.dataset.color)));
-$('customColor').addEventListener('input',e=>selectColor(e.target.value));
-modeButtons.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
-viewButtons.forEach(b=>b.addEventListener('click',()=>{viewMode=b.dataset.view;applyView();}));
-for(const input of [$('trim'),$('softness')]){
-  input.addEventListener('input',()=>{syncAdjustmentLabels();scheduleRender();});
-}
-$('resetEdges').addEventListener('click',()=>{
-  $('trim').value=0;$('softness').value=60;syncAdjustmentLabels();scheduleRender();
-});
-$('retryBtn').addEventListener('click',()=>void segmentCurrent(true));
-$('saveBtn').addEventListener('click',savePng);
-$('shareBtn').addEventListener('click',sharePng);
-selectColor(blue,false);syncAdjustmentLabels();syncControls();applyView();
-</script>
-</body>
-</html>
+
+for(const input of [$('cameraInput'),$('photoInput')])input.onchange=()=>loadPhoto(input.files[0]);
+modeButtons.forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
+$('retryBtn').onclick=()=>segmentCurrent(true);
+$('saveBtn').onclick=savePng;$('shareBtn').onclick=sharePng;
+refresh();
+</script></html>
