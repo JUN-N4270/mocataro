@@ -6,10 +6,10 @@
 #stage{position:relative;margin:0 auto 15px;width:100%}#card{margin:0}#move{position:absolute;left:67.407%;top:19.853%;width:28.519%;height:57.941%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#move:active{cursor:grabbing}
 #days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
 @media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
-#adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}</style>
+#adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}#snapshot{position:absolute;inset:0;width:100%;height:100%;border-radius:4% / 6.35%;-webkit-touch-callout:default}#hint{display:block;text-align:center;margin:-6px 0 8px}</style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
-<main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
-<div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
+<main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><img id="snapshot" hidden alt="完成した免許証" /><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
+<small id="hint" hidden>写真枠の外を長押しして画像を保存できます</small><div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
 <div><section><h2>顔写真</h2><input hidden type=file accept="image/*" id="cameraInput" capture="user"><input hidden type=file accept="image/*" id="photoInput">
 <div class="row"><button id="photoBtn" class="primary">写真を選ぶ</button><button id="cameraBtn">カメラで撮る</button></div>
 <div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
@@ -223,7 +223,23 @@ function issuerRows(text){
  }
  return rows;
 }
+function showSnapshot(blob,revision){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  if(revision!==renderRevision||!hasResult)return;
+  const img=$('snapshot');
+  img.onload=()=>{
+   if(revision!==renderRevision||!hasResult)return;
+   img.hidden=false;
+   $('hint').hidden=false;
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(blob);
+}
 function paint(){
+ $('snapshot').hidden=true;
+ if(!hasResult)$('hint').hidden=true;
  const c=ctx;
  c.setTransform(2,0,0,2,0,0);
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
@@ -273,7 +289,7 @@ function paint(){
 function refresh(){
  paint();clearTimeout(encodeTimer);resultBlob=null;syncControls();
  const rev=++renderRevision;
- encodeTimer=setTimeout(()=>card.toBlob(blob=>{if(rev!==renderRevision)return;resultBlob=blob;syncControls();if(!blob)status('保存画像を作成できませんでした。','error')},'image/png'),90)
+ encodeTimer=setTimeout(()=>card.toBlob(blob=>{if(rev!==renderRevision)return;resultBlob=blob;syncControls();if(blob&&hasResult)showSnapshot(blob,rev);if(!blob)status('保存画像を作成できませんでした。','error')},'image/png'),90)
 }
 let dx=0,dy=0,drag=null;
 function resetPosition(){dx=dy=0;drag=null;$('r2').value=100}
