@@ -249,7 +249,7 @@ function paint(){
  const count=document.querySelectorAll('#days input:checked').length;
  const [grade,bg,fg]=count===9?['ゴールド免許','#f8d77a','#604008']:
  count>=1&&count<=3?['グリーン免許','#18784c','#fff']:['ブルー免許','#1963ae','#fff'];
- box(44,309,657,53,bg);label('★　'+grade+'　・　'+count+' / 9 段 取得　★',372,336,29,620,fg,'center');
+ box(44,309,657,53,bg);label(count===9?'⭐️かけ算マスター⭐️':'★　'+grade+'　・　'+count+' / 9 段 取得　★',372,336,count===9?35:29,620,fg,'center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
  const z=+$('r2').value/100;$('v2').value=$('r2').value+'%';
