@@ -18,9 +18,10 @@
 <h3>切り抜きの微調整</h3><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
 <label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
 <section><h2>取得免許</h2><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
-<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
-<label>条件欄<textarea id="terms" rows="2" maxlength="60">九九をぜんぶ言えること
-毎日たのしく練習すること</textarea></label></section>
+<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>右上の表示<input id="badge" value="ごほうび用" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<textarea id="issuer" rows="3" maxlength="36">おうち公安委員会</textarea><small>長い名前は最大3行に折り返します。改行もできます。</small></label>
+<label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
+<section><h2>設定の保存</h2><small>写真・入力内容・取得免許・調整値をこのブラウザに1件保存します。次回は自動で復元します。変更後はもう一度保存してください。</small>
+<div class="row" style="margin-top:12px"><button class="primary" id="keep">この端末に保存</button><button id="forget">保存データを削除</button></div><div id="note" role="status" class="status"></div></section>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
 <script>
 const $ = id => document.getElementById(id);
@@ -57,6 +58,7 @@ function status(message, type = '') {
   $('status').append(document.createTextNode(message));
 }
 function syncControls() {
+  $('keep').disabled=busy;
   $('cameraBtn').disabled = busy;
   $('photoBtn').disabled = busy;
   modeButtons.forEach(b => b.disabled = busy);
@@ -207,6 +209,20 @@ function birthLabel(value){
  if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return clean;
  return new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{timeZone:'Asia/Tokyo',era:'long',year:'numeric',month:'long',day:'numeric'}).format(date).replace(/([和成治正])1年/,'$1元年');
 }
+function issuerRows(text){
+ const lines=text.split('\n').map(line=>line.trim()).filter(Boolean);
+ if(lines.length>2)return [lines[0],lines[1],lines.slice(2).join(' ')];
+ const rows=lines.slice();
+ while(rows.length && rows.length<3){
+  const lengths=rows.map(line=>Array.from(line).length);
+  const max=Math.max(...lengths);
+  if(max<=8)break;
+  const i=lengths.indexOf(max),chars=Array.from(rows[i]);
+  const size=Math.ceil(max/(rows.length===1 && max>16?3:2));
+  rows.splice(i,1,chars.slice(0,size).join(''),chars.slice(size).join(''));
+ }
+ return rows;
+}
 function paint(){
  const c=ctx;
  c.setTransform(2,0,0,2,0,0);
@@ -218,7 +234,7 @@ function paint(){
  for(let y=0;y<680;y+=9){c.strokeStyle='#edf4fa';c.lineWidth=1;c.beginPath();for(let x=0;x<=1080;x+=5)c.lineTo(x,y+5*Math.sin(x/21+y/20));c.stroke()}
  c.lineWidth=4;c.strokeStyle=navy;c.beginPath();c.roundRect(14,14,1052,652,34);c.stroke();
  label('★',46,69,52,62,'#d79b28');label(val('titleText'),115,69,54,639,navy);
- box(787,43,244,51,navy);label('ごほうび用',909,69,30,213,'white','center');
+ box(787,43,244,51,navy);label(val('badge'),909,69,30,213,'white','center');
  box(44,116,992,4,navy);
  for(const [y,key,id,h] of [[121,'氏　名','nameText',66],[187,'住　所','address',60],[247,'交　付','date',60],[364,'条　件','terms',111]]){
  box(44,y,132,h,'#e2eef9');label(key,110,y+h/2,30,115,navy,'center');box(44,y+h-2,657,2,navy);
@@ -230,7 +246,7 @@ function paint(){
  }
  box(445,121,2,65,navy);
  label(val('birth')?birthLabel(val('birth'))+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
- box(44,309,657,53,'#f8d77a');label('★　がんばった証　・　ずっと有効　★',372,336,29,620,'#684413','center');
+ box(44,309,657,53,'#f8d77a');label('★　がんばった証　★',372,336,29,620,'#684413','center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
  const z=+$('r2').value/100;$('v2').value=$('r2').value+'%';
@@ -245,8 +261,9 @@ function paint(){
   c.lineWidth=2;c.strokeStyle=navy;c.strokeRect(a+124,b+10,29,29);
   if(on){c.strokeStyle='#c33728';c.lineWidth=6;c.beginPath();c.moveTo(a+127,b+21);c.lineTo(a+137,b+34);c.lineTo(a+156,b+6);c.stroke()}
  }
- label('こども免許証',820,565,24,188,navy,'center');
- label(val('issuer'),820,610,29,205,'#ae3827','center');
+ label('こども免許証',820,550,22,188,navy,'center');
+ const rows=issuerRows(val('issuer'));
+ rows.forEach((row,i)=>label(row,820,604+(i-(rows.length-1)/2)*(rows.length===3?26:34),rows.length===3?23:29,208,'#ae3827','center'));
  c.strokeStyle='#cb4838';c.lineWidth=4;c.strokeRect(943,565,78,78);
  ['合','格','認','定'].forEach((t,i)=>label(t,965+i%2*34,588+Math.floor(i/2)*33,30,31,'#cb4838','center'));
 }
@@ -402,5 +419,60 @@ for(const input of [$('cameraInput'),$('photoInput')])input.onchange=()=>loadPho
 modeButtons.forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
 $('retryBtn').onclick=()=>segmentCurrent(true);
 $('saveBtn').onclick=savePng;$('shareBtn').onclick=sharePng;
+const controls=[...document.querySelectorAll('#fields input,#fields textarea,#days input,#adjust input')];
+function draft(action,data){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('mocataro-menkyo',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('cards');
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+   const db=open.result;
+   try{
+    const tx=db.transaction('cards',action==='get'?'readonly':'readwrite');
+    const store=tx.objectStore('cards');
+    const req=action==='put'?store.put(data,'last'):store[action]('last');
+    tx.oncomplete=()=>resolve(req.result);
+    tx.onabort=()=>reject(tx.error);
+   }catch(e){reject(e)}finally{db.close()}
+  };
+ });
+}
+async function manage(action){
+ const panel=document.querySelector('main'),note=$('note');
+ panel.inert=true;
+ try{
+  if(action==='put'){
+   note.textContent='保存中…';
+   const fields=Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
+   const data={fields,dx,dy,selectedMode,mask:currentMask};
+   if(hasPhoto)data.image=await new Promise((resolve,reject)=>photo.toBlob(b=>b?resolve(b):reject(Error()),'image/png'));
+   await draft('put',data);
+   note.textContent='このブラウザに保存しました。';
+  }else if(action==='delete'){
+   await draft('delete');
+   note.textContent='保存データを削除しました。編集中の内容は画面に残ります。';
+  }else{
+   const data=await draft('get');
+   if(!data)return;
+   for(const el of controls)if(el.id in data.fields)el[el.type==='checkbox'?'checked':'value']=data.fields[el.id];
+   dx=data.dx;dy=data.dy;markMode(data.selectedMode);
+   refresh();
+   if(data.image){
+    drawFit(await readImage(data.image),photo,MAX_OUTPUT);
+    hasPhoto=true;currentMask=data.mask;
+    if(currentMask){masks.set(selectedMode,currentMask);scheduleRender()}
+    else await segmentCurrent();
+   }
+   note.textContent='保存した設定を復元しました。';
+  }
+ }catch(e){
+  console.error(e);
+  note.textContent=({put:'保存できませんでした。空き容量とブラウザの設定をご確認ください。',get:'保存データを読み込めませんでした。',delete:'削除できませんでした。'})[action];
+ }finally{panel.inert=false}
+}
+$('keep').onclick=()=>manage('put');
+$('forget').onclick=()=>{if(confirm('このブラウザに保存した写真と設定を削除しますか？'))manage('delete')};
+document.querySelector('main').addEventListener('input',()=>$('note').textContent='');
 refresh();
+manage('get');
 </script></html>
