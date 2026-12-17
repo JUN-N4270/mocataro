@@ -117,10 +117,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:25px}
 <div class="section">
 <h2>切り抜きモード</h2>
 <div class="mode-row" role="group" aria-label="切り抜きモード">
-<button class="mode-option active" data-mode="standard" aria-pressed="true">標準<small>軽量・すばやく加工</small></button>
-<button class="mode-option" data-mode="detail" aria-pressed="false">細部重視<small>髪・服などを分類</small></button>
+<button class="mode-option" data-mode="standard" aria-pressed="false">標準<small>軽量・すばやく加工</small></button>
+<button class="mode-option active" data-mode="detail" aria-pressed="true">細部重視<small>髪・服などを分類</small></button>
 </div>
-<p class="small">切り抜きがうまくいかないときは、もう一方のモードも試してね。</p>
+<p class="small">人物を検出できないときは、自動でもう一方のモードを試します。</p>
 </div>
 <div class="section" id="adjustments">
 <h2>切り抜きの微調整</h2>
@@ -163,7 +163,7 @@ const maskCanvas = document.createElement('canvas');
 const before = $('before');
 const after = $('after');
 let hasPhoto = false, hasResult = false, busy = false;
-let selectedMode = 'standard', blue = '#72BFF4', viewMode = 'result';
+let selectedMode = 'detail', blue = '#72BFF4', viewMode = 'result';
 let segmenter = null, loadedMode = '', visionPromise = null;
 let currentMask = null, resultBlob = null;
 const masks = new Map();
@@ -258,8 +258,8 @@ async function getSegmenter(mode) {
 }
 function extractMask(result, mode) {
   const confidence = result.confidenceMasks;
-  // 標準モデル: 0=背景、1=人物。多クラスモデル: 0=背景、残り=人物。
-  const confidenceMask = confidence && (mode === 'detail' ? confidence[0] : confidence[1]);
+  // 標準モデルは出力が1枚ならそれが人物の確率。多クラスモデル: 0=背景、残り=人物。
+  const confidenceMask = confidence && (mode === 'detail' ? confidence[0] : (confidence[1] ?? confidence[0]));
   let data,w,h;
   if (confidenceMask) {
     w = confidenceMask.width; h = confidenceMask.height;
@@ -280,7 +280,7 @@ function extractMask(result, mode) {
   if (!w || !h || data.length !== w*h) throw new Error('切り抜きデータが不正です。');
   let count=0;
   for(const v of data) if(v >= 0.5) count++;
-  if(count < Math.max(3,data.length*0.001)) throw new Error('人物を見つけられませんでした。明るく、人物が大きく写った写真を選ぶか、別のモードをお試しください。');
+  if(count < Math.max(3,data.length*0.001)) throw new Error('人物を見つけられませんでした。明るく、人物が大きく写った写真を選んでください。');
   return {data,w,h};
 }
 function inferMask(engine, mode) {
@@ -380,7 +380,7 @@ function scheduleRender(immediate = false) {
 }
 async function segmentCurrent(force = false) {
   if (!hasPhoto || busy) return;
-  const mode = selectedMode;
+  const modes = [selectedMode, selectedMode === "detail" ? "standard" : "detail"];
   invalidateRender();
   currentMask=null;
   hasResult=false;
@@ -389,21 +389,31 @@ async function segmentCurrent(force = false) {
   busy=true;
   syncControls();
   try {
-    if (!force && masks.has(mode)) {
-      currentMask=masks.get(mode);
-    } else {
-      status('AIモデルを準備しています…\n初回の読み込みには時間がかかることがあります。','loading');
-      await nextPaint();
-      const engine = await getSegmenter(mode);
-      status('人物を切り抜いています…','loading');
-      await nextPaint();
-      currentMask = inferMask(engine,mode);
-      masks.set(mode,currentMask);
+    for (const mode of modes) {
+      try {
+        if (!force && masks.has(mode)) {
+          currentMask=masks.get(mode);
+        } else {
+          const label=mode==='detail'?'細部重視':'標準';
+          status(mode===selectedMode ? 'AIモデルを準備しています…' : '「'+label+'」で再試行しています…','loading');
+          await nextPaint();
+          const engine=await getSegmenter(mode);
+          status('「'+label+'」で人物を切り抜いています…','loading');
+          await nextPaint();
+          currentMask=inferMask(engine,mode);
+          masks.set(mode,currentMask);
+        }
+        markMode(mode);
+        break;
+      } catch (error) {
+        if(mode===modes[1]) throw error;
+        console.warn(error);
+      }
     }
     viewMode='result';
   } catch (err) {
     console.error(err);
-    status('切り抜きに失敗しました。\n'+(err?.message || err)+'\n通信環境を確認するか、別のモードをお試しください。','error');
+    status('切り抜きに失敗しました。\n'+(err?.message || err),'error');
     $('retryBtn').hidden=false;
   } finally {
     busy=false;
@@ -452,13 +462,16 @@ function selectColor(color, render = true) {
 }
 function selectMode(mode) {
   if(busy || mode===selectedMode || !MODELS[mode]) return;
+  markMode(mode);
+  if(hasPhoto) void segmentCurrent();
+}
+function markMode(mode) {
   selectedMode=mode;
   modeButtons.forEach(b=>{
     const active=b.dataset.mode===mode;
     b.classList.toggle('active',active);
     b.setAttribute('aria-pressed',String(active));
   });
-  if(hasPhoto) void segmentCurrent();
 }
 function makeFileName() {
   const d=new Date();
