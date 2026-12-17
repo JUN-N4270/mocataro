@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EAF6FC">
+<meta name="description" content="写真を端末内でアニメ風に変換するmocataroのテスト版">
+<title>アニメに変身！ | mocataro</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#EAF6FC;--ink:#34505F;--accent:#197c88;--muted:#567483;--line:#cce1eb}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.55;padding:20px 14px max(32px,env(safe-area-inset-bottom))}
+main{max-width:730px;margin:auto}
+header{text-align:center;padding:12px 0 24px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(29px,7vw,40px);line-height:1.2;letter-spacing:-.035em}
+header p{font-size:15px;margin:9px 0 0;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:23px;padding:18px;box-shadow:0 7px 24px #34505f0b;margin-bottom:13px}
+h2{font-size:18px;line-height:1.35;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:13px;font-weight:800;min-height:48px;padding:11px 10px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #f0b472;outline-offset:3px}
+button:disabled{opacity:.43;cursor:not-allowed}
+.primary{background:var(--accent);color:white}
+.primary:active:not(:disabled){background:#136570}
+.secondary{background:#fff;border:1.5px solid #a8cddc}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions svg{display:inline-block;width:19px;height:19px;vertical-align:-4px;margin-right:4px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.empty{min-height:190px;border:2px dashed #b2d4df;border-radius:18px;background:linear-gradient(140deg,#edf8fb,#edf8f3);display:grid;place-content:center;text-align:center;padding:22px;color:var(--muted);margin-bottom:13px}
+.empty svg{width:52px;height:52px;margin:0 auto 10px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empty strong{font-size:18px;color:var(--ink)}
+.empty p{font-size:14px;margin:4px 0}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;margin-bottom:13px}
+.preview.single{grid-template-columns:1fr;max-width:440px;margin-left:auto;margin-right:auto}
+figure{margin:0;min-width:0}
+figcaption{font-size:13px;text-align:center;font-weight:800;margin-bottom:6px}
+canvas{max-width:100%;width:100%;height:auto;display:block;border-radius:12px;background:#eef4f6}
+.preview.single canvas{max-height:48vh;width:auto;margin:auto}
+[hidden]{display:none!important}
+.convert{width:100%;font-size:18px;min-height:57px;margin-top:11px}
+.status{background:#eef7fa;border-radius:12px;margin-top:11px;padding:12px 13px;font-size:14px;min-height:45px;white-space:pre-line;overflow-wrap:anywhere}
+.status.error{color:#a54126;background:#fff1e8}
+.status.success{color:#216c59;background:#e9f8ef}
+.status.loading{color:#845a22;background:#fff4df}
+.loader{width:15px;height:15px;border:2px solid #d8b273;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:7px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.save-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.small{font-size:12px;color:var(--muted);margin:9px 0 0}
+.privacy{font-size:14px;margin:15px 3px;color:var(--muted);text-align:center}
+details{font-size:13px;margin-top:12px;color:var(--muted)}
+summary{cursor:pointer;font-weight:800}
+details a{color:var(--accent);overflow-wrap:anywhere}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:25px}
+@media(min-width:600px){.panel{padding:23px}.empty{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.loader{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">mocataro</div>
+<h1>アニメに変身！</h1>
+<p>自分の写真をAIでアニメ風にしてみよう。</p>
+</header>
+
+<section class="panel">
+<h2>写真を選ぶ</h2>
+<div class="empty" id="empty">
+<svg viewBox="0 0 48 48"><rect x="5" y="13" width="38" height="28" rx="5"/><path d="M15 13l4-7h10l4 7"/><circle cx="24" cy="27" r="8"/><path d="M35 19h1"/></svg>
+<strong>顔がよく写った写真がおすすめ！</strong>
+<p>カメラで撮るか、スマホの写真を選んでね。</p>
+</div>
+<div class="preview single" id="preview" hidden>
+<figure><figcaption>もとの写真</figcaption><canvas id="before"></canvas></figure>
+<figure id="afterFigure" hidden><figcaption>アニメ風</figcaption><canvas id="after"></canvas></figure>
+</div>
+<div class="actions">
+<button class="primary" id="cameraBtn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M7 6l2-3h6l2 3"/><circle cx="12" cy="13.5" r="4"/></svg>写真を撮る</button>
+<button class="secondary" id="photoBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg>写真を選ぶ</button>
+</div>
+<input type="file" id="cameraInput" accept="image/*" capture="user" hidden>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<button id="convertBtn" class="primary convert" disabled>AIでアニメ化する</button>
+<div id="status" class="status" role="status" aria-live="polite">まずは写真を選んでね。</div>
+<div class="save-row">
+<button class="secondary" id="downloadBtn" disabled>PNG保存</button>
+<button class="secondary" id="shareBtn" disabled>共有・写真保存</button>
+</div>
+<p class="small">iPhoneでは「共有・写真保存」から「画像を保存」を選択できる場合があります。</p>
+<details>
+<summary>実験版について</summary>
+<p>AnimeGANv2の人物写真向けモデルを使います。初回はAIエンジンと約8.6MBのモデルの取得に通信が必要です。画像自体をサーバーへ送る処理はありません。処理は512px四方で行い、写真の縦横比を保って出力します。端末によって処理時間が長くなったり、メモリ不足で失敗したりする場合があります。</p>
+<p>非商用テスト版<br>
+モデル：<a href="https://github.com/TachibanaYoshino/AnimeGANv2" target="_blank" rel="noopener">AnimeGANv2</a> / <a href="https://github.com/bryandlee/animegan2-pytorch" target="_blank" rel="noopener">PyTorch FacePortrait V2</a><br>
+ONNX変換モデル：<a href="https://huggingface.co/spaces/akhaliq/animeganv2-onnx" target="_blank" rel="noopener">AnimeGANv2 ONNX</a> / <a href="https://github.com/hpc203/AnimeGAN-onnxruntime" target="_blank" rel="noopener">AnimeGAN-onnxruntime</a><br>
+実行環境：<a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a></p>
+</details>
+</section>
+<p class="privacy">🔒 写真を外部に送信せず、スマホの中で加工します。</p>
+<footer>mocataro ・ 非商用テスト版</footer>
+</main>
+
+<script>
+'use strict';
+
+const SIZE = 512;
+const ORT_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+const MODEL_URLS = [
+  'https://raw.githubusercontent.com/hpc203/AnimeGAN-onnxruntime/main/face_paint_512_v2_0.onnx',
+  'https://huggingface.co/spaces/akhaliq/animeganv2-onnx/resolve/e46967a8295dde4a27356cc935a87c31a3c2f8f2/face_paint_512_v2_0.onnx',
+  './face_paint_512_v2_0.onnx'
+];
+
+const $ = id => document.getElementById(id);
+const before = $('before');
+const after = $('after');
+let hasPhoto = false;
+let resultBlob = null;
+let busy = false;
+let session = null;
+let ortPromise = null;
+
+function status(message, kind = '') {
+  const el = $('status');
+  el.className = 'status' + (kind ? ' ' + kind : '');
+  el.replaceChildren();
+  if (kind === 'loading') {
+    const spinner = document.createElement('span');
+    spinner.className = 'loader';
+    spinner.setAttribute('aria-hidden','true');
+    el.append(spinner);
+  }
+  el.append(document.createTextNode(message));
+}
+
+function controls() {
+  $('cameraBtn').disabled = busy;
+  $('photoBtn').disabled = busy;
+  $('convertBtn').disabled = !hasPhoto || busy;
+  $('convertBtn').textContent = busy ? '処理中…' : 'AIでアニメ化する';
+  $('downloadBtn').disabled = busy || !resultBlob;
+  $('shareBtn').disabled = busy || !resultBlob;
+}
+
+// 重い処理に入る前にメッセージの描画を待つ。
+function paint() {
+  return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 40)));
+}
+
+function showPreview(withResult) {
+  $('empty').hidden = true;
+  $('preview').hidden = false;
+  $('preview').classList.toggle('single', !withResult);
+  $('afterFigure').hidden = !withResult;
+}
+
+async function decodePhoto(file) {
+  // Safariの機種や画像形式によってはcreateImageBitmapが失敗するため、
+  // HTMLImageElementも試す。
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file, {imageOrientation:'from-image'}); } catch (_) {}
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('画像を読み込めません。JPEGまたはPNGの写真をお試しください。'));
+      img.src = url;
+    });
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function loadPhoto(file) {
+  if (!file || busy) return;
+  busy = true; controls();
+  status('写真を読み込んでいます…', 'loading');
+  let img;
+  try {
+    img = await decodePhoto(file);
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error('画像サイズを取得できませんでした。');
+    const scale = Math.min(1, 1024 / Math.max(w,h));
+    before.width = Math.max(1, Math.round(w * scale));
+    before.height = Math.max(1, Math.round(h * scale));
+    const g = before.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0,0,before.width,before.height);
+    g.drawImage(img,0,0,before.width,before.height);
+    after.width = after.height = 1;
+    resultBlob = null;
+    hasPhoto = true;
+    showPreview(false);
+    status('写真を読み込みました。「AIでアニメ化する」を押してね。');
+  } catch (error) {
+    status(error.message || '写真の読み込みに失敗しました。', 'error');
+  } finally {
+    if (img && typeof img.close === 'function') img.close();
+    busy = false; controls();
+  }
+}
+
+function loadOrt() {
+  if (window.ort) return Promise.resolve(window.ort);
+  if (ortPromise) return ortPromise;
+  ortPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = ORT_BASE + 'ort.wasm.min.js';
+    script.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => {
+      script.remove();
+      reject(new Error('AIエンジンの読み込みがタイムアウトしました。'));
+    }, 60000);
+    script.onload = () => {
+      clearTimeout(timer);
+      if (window.ort) resolve(window.ort);
+      else reject(new Error('AIエンジンを初期化できませんでした。'));
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      script.remove();
+      reject(new Error('AIエンジンを読み込めませんでした。'));
+    };
+    document.head.appendChild(script);
+  }).catch(error => {
+    ortPromise = null;
+    throw error;
+  });
+  return ortPromise;
+}
+
+async function fetchModel() {
+  let lastError;
+  for (const url of MODEL_URLS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    try {
+      const response = await fetch(url, {
+        signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength < 1000000 || bytes.byteLength > 30000000) {
+        throw new Error('モデルのサイズが不正です。');
+      }
+      return bytes;
+    } catch (error) {
+      lastError = error;
+      console.warn('AIモデル取得エラー', url, error);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error('AIモデルをダウンロードできませんでした。' + (lastError?.message || ''));
+}
+
+async function getSession() {
+  if (session) return session;
+  status('AIエンジンを読み込んでいます…（初回のみ）','loading');
+  const runtime = await loadOrt();
+  runtime.env.wasm.numThreads = 1;
+  runtime.env.wasm.wasmPaths = ORT_BASE;
+  status('人物用AIモデルをダウンロードしています…（約8.6MB）','loading');
+  const model = await fetchModel();
+  status('AIモデルを準備しています…','loading');
+  await paint();
+  session = await runtime.InferenceSession.create(model, {
+    executionProviders:['wasm'],
+    graphOptimizationLevel:'all'
+  });
+  return session;
+}
+
+// 写真の縦横比を保ちながら512×512に収める。
+// 余白は画像の端の色を延長して、黒帯の影響を避ける。
+function prepareImage(source, size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d', {willReadFrequently:true});
+  const factor = size / Math.max(source.width,source.height);
+  const w = Math.max(1,Math.round(source.width*factor));
+  const h = Math.max(1,Math.round(source.height*factor));
+  const x = Math.floor((size-w)/2);
+  const y = Math.floor((size-h)/2);
+  g.drawImage(source,x,y,w,h);
+  if (x>0) g.drawImage(c,x,y,1,h,0,y,x,h);
+  if (x+w<size) g.drawImage(c,x+w-1,y,1,h,x+w,y,size-x-w,h);
+  if (y>0) g.drawImage(c,0,y,size,1,0,0,size,y);
+  if (y+h<size) g.drawImage(c,0,y+h-1,size,1,0,y+h,size,size-y-h);
+  const rgba = g.getImageData(0,0,size,size).data;
+  const n = size*size;
+  // PyTorch FacePortrait V2用: RGB、NCHW、[-1,1]。
+  const data = new Float32Array(n*3);
+  for (let i=0;i<n;i++) {
+    data[i] = rgba[4*i]/127.5-1;
+    data[n+i] = rgba[4*i+1]/127.5-1;
+    data[2*n+i] = rgba[4*i+2]/127.5-1;
+  }
+  return {data,x,y,w,h};
+}
+
+function drawResult(tensor, crop, size, destination) {
+  const dims = tensor.dims;
+  if (dims.length!==4 || dims[0]!==1 || dims[1]!==3) {
+    throw new Error('AIの出力形式が想定と異なります。');
+  }
+  const h = dims[2], w = dims[3], n = w*h;
+  const data = tensor.data;
+  if (!w || !h || data.length!==3*n) throw new Error('AIの出力画像が不正です。');
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const image = g.createImageData(w,h);
+  for (let i=0;i<n;i++) {
+    image.data[4*i] = (data[i]+1)*127.5;
+    image.data[4*i+1] = (data[n+i]+1)*127.5;
+    image.data[4*i+2] = (data[2*n+i]+1)*127.5;
+    image.data[4*i+3] = 255;
+  }
+  g.putImageData(image,0,0);
+  // 入力で追加した余白は取り除く。
+  destination.width = crop.w;
+  destination.height = crop.h;
+  destination.getContext('2d').drawImage(c,
+    crop.x*w/size,crop.y*h/size,crop.w*w/size,crop.h*h/size,
+    0,0,destination.width,destination.height);
+}
+
+function canvasToBlob(canvas) {
+  return new Promise((resolve,reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNGを作成できませんでした。')), 'image/png')
+  );
+}
+
+async function convert() {
+  if (!hasPhoto || busy) return;
+  busy = true; controls();
+  let inputTensor, outputs;
+  const start = performance.now();
+  try {
+    const ai = await getSession();
+    status('AIが写真をアニメ化しています…\n処理中は画面が反応しにくい場合があります。','loading');
+    await paint();
+    const crop = prepareImage(before,SIZE);
+    inputTensor = new window.ort.Tensor('float32',crop.data,[1,3,SIZE,SIZE]);
+    const inferStart = performance.now();
+    outputs = await ai.run({[ai.inputNames[0]]:inputTensor});
+    const result = outputs[ai.outputNames[0]];
+    drawResult(result,crop,SIZE,after);
+    resultBlob = await canvasToBlob(after);
+    showPreview(true);
+    const seconds = ((performance.now()-inferStart)/1000).toFixed(1);
+    const total = ((performance.now()-start)/1000).toFixed(1);
+    status('完成！ 加工 '+seconds+'秒（全体 '+total+'秒）\n画像サイズ：'+after.width+' × '+after.height+'px','success');
+  } catch (error) {
+    console.error(error);
+    status('アニメ化に失敗しました。Wi-Fi接続やブラウザの状態を確認して、もう一度お試しください。\n詳細：'+(error.message || String(error)),'error');
+  } finally {
+    inputTensor?.dispose?.();
+    if (outputs) Object.values(outputs).forEach(t => t.dispose?.());
+    busy = false; controls();
+  }
+}
+
+function savePng() {
+  if (!resultBlob) return;
+  const url = URL.createObjectURL(resultBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mocataro-anime-' + Date.now() + '.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  status('PNGの保存を開始しました。ダウンロード先を確認してね。','success');
+}
+
+async function sharePng() {
+  if (!resultBlob) return;
+  const file = new File([resultBlob],'mocataro-anime.png',{type:'image/png'});
+  try {
+    if (navigator.share && navigator.canShare?.({files:[file]})) {
+      await navigator.share({files:[file]});
+    } else {
+      savePng();
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') savePng();
+  }
+}
+
+$('cameraBtn').addEventListener('click', () => $('cameraInput').click());
+$('photoBtn').addEventListener('click', () => $('photoInput').click());
+for (const id of ['cameraInput','photoInput']) {
+  $(id).addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) loadPhoto(file);
+  });
+}
+$('convertBtn').addEventListener('click',convert);
+$('downloadBtn').addEventListener('click',savePng);
+$('shareBtn').addEventListener('click',sharePng);
+controls();
+</script>
+</body>
+</html>
