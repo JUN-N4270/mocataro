@@ -18,7 +18,7 @@
 <h3>切り抜きの微調整</h3><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
 <label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
 <section><h2>取得免許</h2><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
-<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018年4月1日" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
+<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">九九をぜんぶ言えること
 毎日たのしく練習すること</textarea></label></section>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
@@ -198,6 +198,15 @@ function compositeBlue(target, source, mask, color, trim=0, softness=60) {
 }
 const card=$('card'),ctx=card.getContext('2d'),navy='#184a83',ink='#172939';
 $('date').value=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
+function birthLabel(value){
+ const clean=value.normalize('NFKC').replace(/\s+/g,'').replace(/生$/,'');
+ const match=clean.match(/^(\d{4})[年/.-](\d{1,2})[月/.-](\d{1,2})日?$/);
+ if(!match)return clean;
+ const [year,month,day]=match.slice(1).map(Number);
+ const date=new Date(Date.UTC(year,month-1,day));
+ if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return clean;
+ return new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{timeZone:'Asia/Tokyo',era:'long',year:'numeric',month:'long',day:'numeric'}).format(date).replace(/([和成治正])1年/,'$1元年');
+}
 function paint(){
  const c=ctx;
  c.setTransform(2,0,0,2,0,0);
@@ -220,7 +229,7 @@ function paint(){
  }else label(val(id),192,y+h/2,id==='nameText'?35:31,id==='nameText'?240:500)
  }
  box(445,121,2,65,navy);
- label(val('birth')?val('birth').replace(/生$/,'')+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
+ label(val('birth')?birthLabel(val('birth'))+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
  box(44,309,657,53,'#f8d77a');label('★　がんばった証　・　ずっと有効　★',372,336,29,620,'#684413','center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
