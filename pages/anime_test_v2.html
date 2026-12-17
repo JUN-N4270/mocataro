@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EAF6FC">
+<meta name="description" content="写真を端末内でアニメ風に変換するmocataroのテスト版">
+<title>アニメに変身！ テスト2 | mocataro</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#EAF6FC;--ink:#34505F;--accent:#197c88;--muted:#567483;--line:#cce1eb}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.55;padding:20px 14px max(32px,env(safe-area-inset-bottom))}
+main{max-width:730px;margin:auto}
+header{text-align:center;padding:12px 0 24px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(29px,7vw,40px);line-height:1.2;letter-spacing:-.035em}
+header p{font-size:15px;margin:9px 0 0;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:23px;padding:18px;box-shadow:0 7px 24px #34505f0b;margin-bottom:13px}
+h2{font-size:18px;line-height:1.35;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:13px;font-weight:800;min-height:48px;padding:11px 10px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #f0b472;outline-offset:3px}
+button:disabled{opacity:.43;cursor:not-allowed}
+.primary{background:var(--accent);color:white}
+.primary:active:not(:disabled){background:#136570}
+.secondary{background:#fff;border:1.5px solid #a8cddc}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions svg{display:inline-block;width:19px;height:19px;vertical-align:-4px;margin-right:4px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.empty{min-height:190px;border:2px dashed #b2d4df;border-radius:18px;background:linear-gradient(140deg,#edf8fb,#edf8f3);display:grid;place-content:center;text-align:center;padding:22px;color:var(--muted);margin-bottom:13px}
+.empty svg{width:52px;height:52px;margin:0 auto 10px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empty strong{font-size:18px;color:var(--ink)}
+.empty p{font-size:14px;margin:4px 0}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;margin-bottom:13px}
+.preview.single{grid-template-columns:1fr;max-width:440px;margin-left:auto;margin-right:auto}
+figure{margin:0;min-width:0}
+figcaption{font-size:13px;text-align:center;font-weight:800;margin-bottom:6px}
+canvas{max-width:100%;width:100%;height:auto;display:block;border-radius:12px;background:#eef4f6}
+.preview.single canvas{max-height:48vh;width:auto;margin:auto}
+[hidden]{display:none!important}
+.convert{width:100%;font-size:18px;min-height:57px;margin-top:11px}
+.status{background:#eef7fa;border-radius:12px;margin-top:11px;padding:12px 13px;font-size:14px;min-height:45px;white-space:pre-line;overflow-wrap:anywhere}
+.status.error{color:#a54126;background:#fff1e8}
+.status.success{color:#216c59;background:#e9f8ef}
+.status.loading{color:#845a22;background:#fff4df}
+.loader{width:15px;height:15px;border:2px solid #d8b273;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:7px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.save-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.small{font-size:12px;color:var(--muted);margin:9px 0 0}
+.privacy{font-size:14px;margin:15px 3px;color:var(--muted);text-align:center}
+details{font-size:13px;margin-top:12px;color:var(--muted)}
+summary{cursor:pointer;font-weight:800}
+details a{color:var(--accent);overflow-wrap:anywhere}
+.style-picker{margin-top:17px}
+.style-picker h2{font-size:17px;margin:0 0 9px}
+.style-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.style-option{min-height:68px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 9px;background:#fff;border:1.5px solid var(--line);text-align:left;line-height:1.4;font-size:13px}
+.style-option strong{font-size:14px;display:block}
+.style-option small{font-size:11px;color:var(--muted);font-weight:500;margin-top:4px}
+.style-option.active{background:#e6f5f4;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.options-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.options-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.options-row input{width:17px;height:17px;accent-color:var(--accent)}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:25px}
+@media(min-width:600px){.panel{padding:23px}.empty{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.loader{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">mocataro</div>
+<h1>アニメに変身！</h1>
+<p>自分の写真をAIでアニメ風にしてみよう。</p>
+</header>
+
+<section class="panel">
+<h2>写真を選ぶ</h2>
+<div class="empty" id="empty">
+<svg viewBox="0 0 48 48"><rect x="5" y="13" width="38" height="28" rx="5"/><path d="M15 13l4-7h10l4 7"/><circle cx="24" cy="27" r="8"/><path d="M35 19h1"/></svg>
+<strong>顔がよく写った写真がおすすめ！</strong>
+<p>カメラで撮るか、スマホの写真を選んでね。</p>
+</div>
+<div class="preview single" id="preview" hidden>
+<figure><figcaption>もとの写真</figcaption><canvas id="before"></canvas></figure>
+<figure id="afterFigure" hidden><figcaption id="afterCaption">アニメ風</figcaption><canvas id="after"></canvas></figure>
+</div>
+<div class="actions">
+<button class="primary" id="cameraBtn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M7 6l2-3h6l2 3"/><circle cx="12" cy="13.5" r="4"/></svg>写真を撮る</button>
+<button class="secondary" id="photoBtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg>写真を選ぶ</button>
+</div>
+<input type="file" id="cameraInput" accept="image/*" capture="user" hidden>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<div class="style-picker">
+<h2>画風を選ぶ</h2>
+<div class="style-options" role="group" aria-label="画風">
+<button class="style-option active" data-model="jp" aria-pressed="true"><strong>日本アニメ</strong><small>JP Face / V3</small></button>
+<button class="style-option" data-model="cute" aria-pressed="false"><strong>かわいい風</strong><small>Cute / V3</small></button>
+<button class="style-option" data-model="paprika" aria-pressed="false"><strong>漫画風</strong><small>Paprika / V2</small></button>
+</div>
+<div class="options-row">
+<label><input type="checkbox" id="brighten"> 暗い写真を明るく</label>
+<label><input type="checkbox" id="faceCrop"> 顔アップ（正方形）</label>
+</div>
+</div>
+<button id="convertBtn" class="primary convert" disabled>AIでアニメ化する</button>
+<div id="status" class="status" role="status" aria-live="polite">まずは写真を選んでね。</div>
+<div class="save-row">
+<button class="secondary" id="downloadBtn" disabled>PNG保存</button>
+<button class="secondary" id="shareBtn" disabled>共有・写真保存</button>
+</div>
+<p class="small">iPhoneでは「共有・写真保存」から「画像を保存」を選択できる場合があります。</p>
+<details>
+<summary>実験版について</summary>
+<p>人物向けJP Face、軽量Cute、漫画調Paprikaの3種類を試せます。選んだモデルとAIエンジンの初回取得のみ通信が必要です。写真自体をサーバーへ送る処理はありません。処理は512px四方で行い、「顔アップ」を選ばない場合は元の縦横比を保って出力します。顔アップでは写真中央付近を切り出します。処理時間や画風は端末・写真・モデルによって異なります。</p>
+<p>非商用テスト版<br>
+開発元：<a href="https://github.com/TachibanaYoshino/AnimeGANv3" target="_blank" rel="noopener">AnimeGANv3</a> / <a href="https://github.com/TachibanaYoshino/AnimeGANv2" target="_blank" rel="noopener">AnimeGANv2</a><br>
+モデル配布元：<a href="https://huggingface.co/vumichien/AnimeGANv3_JP_face" target="_blank" rel="noopener">JP Face</a>・<a href="https://huggingface.co/rnchg/Apt-Models/tree/f61c1d0dc013ee9d2ca83ddea905b44cd950f5f8" target="_blank" rel="noopener">Cute（第三者配布版・実験）</a>・<a href="https://huggingface.co/vumichien/AnimeGANv2_Paprika" target="_blank" rel="noopener">Paprika</a><br>
+実行環境：<a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a></p>
+</details>
+</section>
+<p class="privacy">🔒 写真を外部に送信せず、スマホの中で加工します。</p>
+<footer>mocataro ・ 非商用テスト版 2</footer>
+</main>
+
+<script>
+'use strict';
+
+const SIZE = 512;
+const ORT_BASE = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+const MODELS = {
+  jp: {
+    name:'日本アニメ', file:'AnimeGANv3_JP_face.onnx', size:'6.1MB',
+    sha:'1e5f85aa230c64df96278b26bf51bc75d4327156e2f8606e613fa1574d8a6fff',
+    urls:[
+      'https://huggingface.co/vumichien/AnimeGANv3_JP_face/resolve/558481a522604ef620fedb6712bba6c410705dbc/AnimeGANv3_JP_face.onnx',
+      'https://huggingface.co/rnchg/Apt-Models/resolve/f61c1d0dc013ee9d2ca83ddea905b44cd950f5f8/cartoon_comic/AnimeGANv3_JP_face.onnx'
+    ]
+  },
+  cute: {
+    name:'かわいい風', file:'AnimeGANv3_tiny_Cute.onnx', size:'2.5MB',
+    sha:'3ef02d6b2939a0e81621abc5beb0e741bb58654570033cd0e97f6b6ef37c1171',
+    urls:[
+      'https://huggingface.co/rnchg/Apt-Models/resolve/f61c1d0dc013ee9d2ca83ddea905b44cd950f5f8/cartoon_comic/AnimeGANv3_tiny_Cute.onnx'
+    ]
+  },
+  paprika: {
+    name:'漫画風', file:'AnimeGANv2_Paprika.onnx', size:'8.7MB',
+    sha:'b0a00eb337092b446e6df9d92f7a5de804880b093b229baf2e9e2ba4696b01a2',
+    urls:[
+      'https://huggingface.co/vumichien/AnimeGANv2_Paprika/resolve/main/AnimeGANv2_Paprika.onnx'
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+const before = $('before');
+const after = $('after');
+let hasPhoto = false;
+let resultBlob = null;
+let busy = false;
+let session = null;
+let sessionKey = null;
+let selectedModel = 'jp';
+let resultModel = null;
+let ortPromise = null;
+
+function status(message, kind = '') {
+  const el = $('status');
+  el.className = 'status' + (kind ? ' ' + kind : '');
+  el.replaceChildren();
+  if (kind === 'loading') {
+    const spinner = document.createElement('span');
+    spinner.className = 'loader';
+    spinner.setAttribute('aria-hidden','true');
+    el.append(spinner);
+  }
+  el.append(document.createTextNode(message));
+}
+
+function controls() {
+  $('cameraBtn').disabled = busy;
+  $('photoBtn').disabled = busy;
+  $('convertBtn').disabled = !hasPhoto || busy;
+  $('convertBtn').textContent = busy ? '処理中…' : MODELS[selectedModel].name + 'に変換する';
+  document.querySelectorAll('[data-model]').forEach(button => {
+    button.disabled = busy;
+    button.classList.toggle('active',button.dataset.model===selectedModel);
+    button.setAttribute('aria-pressed',String(button.dataset.model===selectedModel));
+  });
+  $('brighten').disabled = busy;
+  $('faceCrop').disabled = busy;
+  $('downloadBtn').disabled = busy || !resultBlob;
+  $('shareBtn').disabled = busy || !resultBlob;
+}
+
+// 重い処理に入る前にメッセージの描画を待つ。
+function paint() {
+  return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 40)));
+}
+
+function showPreview(withResult) {
+  $('empty').hidden = true;
+  $('preview').hidden = false;
+  $('preview').classList.toggle('single', !withResult);
+  $('afterFigure').hidden = !withResult;
+}
+
+async function decodePhoto(file) {
+  // Safariの機種や画像形式によってはcreateImageBitmapが失敗するため、
+  // HTMLImageElementも試す。
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file, {imageOrientation:'from-image'}); } catch (_) {}
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error('画像を読み込めません。JPEGまたはPNGの写真をお試しください。'));
+      img.src = url;
+    });
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function loadPhoto(file) {
+  if (!file || busy) return;
+  busy = true; controls();
+  status('写真を読み込んでいます…', 'loading');
+  let img;
+  try {
+    img = await decodePhoto(file);
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error('画像サイズを取得できませんでした。');
+    const scale = Math.min(1, 1024 / Math.max(w,h));
+    before.width = Math.max(1, Math.round(w * scale));
+    before.height = Math.max(1, Math.round(h * scale));
+    const g = before.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0,0,before.width,before.height);
+    g.drawImage(img,0,0,before.width,before.height);
+    after.width = after.height = 1;
+    resultBlob = null;
+    resultModel = null;
+    hasPhoto = true;
+    showPreview(false);
+    status('写真を読み込みました。画風を選んで変換してね。');
+  } catch (error) {
+    status(error.message || '写真の読み込みに失敗しました。', 'error');
+  } finally {
+    if (img && typeof img.close === 'function') img.close();
+    busy = false; controls();
+  }
+}
+
+function loadOrt() {
+  if (window.ort) return Promise.resolve(window.ort);
+  if (ortPromise) return ortPromise;
+  ortPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = ORT_BASE + 'ort.wasm.min.js';
+    script.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => {
+      script.remove();
+      reject(new Error('AIエンジンの読み込みがタイムアウトしました。'));
+    }, 60000);
+    script.onload = () => {
+      clearTimeout(timer);
+      if (window.ort) resolve(window.ort);
+      else reject(new Error('AIエンジンを初期化できませんでした。'));
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      script.remove();
+      reject(new Error('AIエンジンを読み込めませんでした。'));
+    };
+    document.head.appendChild(script);
+  }).catch(error => {
+    ortPromise = null;
+    throw error;
+  });
+  return ortPromise;
+}
+
+async function fetchModel(config) {
+  let lastError;
+  // 自分のGitHubにモデルも配置した場合は、そのコピーを優先。
+  const urls = ['./'+config.file, ...config.urls];
+  for (const url of urls) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), url.startsWith('./') ? 8000 : 60000);
+    try {
+      const response = await fetch(url, {
+        signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength < 1000000 || bytes.byteLength > 30000000) {
+        throw new Error('モデルのサイズが不正です。');
+      }
+      if (globalThis.crypto?.subtle) {
+        const digest = await crypto.subtle.digest('SHA-256',bytes);
+        const sha = Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+        if (sha!==config.sha) throw new Error('AIモデルのファイルが想定と異なります。');
+      }
+      return bytes;
+    } catch (error) {
+      lastError = error;
+      console.warn('AIモデル取得エラー', url, error);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error(config.name+'のモデルを取得できませんでした。'+(lastError?.message || ''));
+}
+
+async function getSession(key) {
+  if (session && sessionKey===key) return session;
+  const config = MODELS[key];
+  status('AIエンジンを読み込んでいます…（初回のみ）','loading');
+  const runtime = await loadOrt();
+  runtime.env.wasm.numThreads = 1;
+  runtime.env.wasm.wasmPaths = ORT_BASE;
+  // iPhoneのメモリを節約するため、前回モデルを解放してから新モデルを読み込む。
+  if (session) {
+    await session.release();
+    session = null;
+    sessionKey = null;
+  }
+  status(config.name+'のAIモデルを取得しています…（約'+config.size+'）','loading');
+  const model = await fetchModel(config);
+  status('AIモデルを準備しています…','loading');
+  await paint();
+  session = await runtime.InferenceSession.create(model, {
+    executionProviders:['wasm'],
+    graphOptimizationLevel:'all'
+  });
+  sessionKey = key;
+  return session;
+}
+
+// 縦横比を維持するか、顔を中心に正方形で切り出す。
+// 元の写真は変更せず、モデルへの入力だけを調整する。
+function prepareImage(source, size, options={}) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d', {willReadFrequently:true});
+  let w,h,x,y;
+  if (options.faceCrop) {
+    const side = Math.min(source.width,source.height);
+    const sx = Math.round((source.width-side)/2);
+    const sy = Math.round((source.height-side)*0.42);
+    w=h=size; x=y=0;
+    g.drawImage(source,sx,sy,side,side,0,0,size,size);
+  } else {
+    const factor = size / Math.max(source.width,source.height);
+    w = Math.max(1,Math.round(source.width*factor));
+    h = Math.max(1,Math.round(source.height*factor));
+    x = Math.floor((size-w)/2); y = Math.floor((size-h)/2);
+    g.drawImage(source,x,y,w,h);
+    if (x>0) g.drawImage(c,x,y,1,h,0,y,x,h);
+    if (x+w<size) g.drawImage(c,x+w-1,y,1,h,x+w,y,size-x-w,h);
+    if (y>0) g.drawImage(c,0,y,size,1,0,0,size,y);
+    if (y+h<size) g.drawImage(c,0,y+h-1,size,1,0,y+h,size,size-y-h);
+  }
+  const rgba = g.getImageData(0,0,size,size).data;
+  const n = size*size;
+  let gamma=1;
+  if (options.brighten) {
+    let total=0,count=0;
+    // 写真の実画素だけから平均の明るさを求める。
+    for(let py=y;py<y+h;py+=4) for(let px=x;px<x+w;px+=4){
+      const i=(py*size+px)*4;
+      total+=(.299*rgba[i]+.587*rgba[i+1]+.114*rgba[i+2])/255;count++;
+    }
+    const mean=total/Math.max(1,count);
+    if(mean<.48 && mean>.02) gamma=Math.max(.62,Math.min(1,Math.log(.48)/Math.log(mean)));
+  }
+  const lut = new Float32Array(256);
+  for(let i=0;i<256;i++)lut[i]=2*Math.pow(i/255,gamma)-1;
+  // AnimeGANv3と公式TensorFlow版v2: RGB、NHWC、[-1,1]。
+  // 以前のPyTorch版のNCHWとは異なる。
+  const data = new Float32Array(n*3);
+  for (let i=0;i<n;i++) {
+    data[3*i] = lut[rgba[4*i]];
+    data[3*i+1] = lut[rgba[4*i+1]];
+    data[3*i+2] = lut[rgba[4*i+2]];
+  }
+  return {data,x,y,w,h};
+}
+
+function drawResult(tensor, crop, size, destination) {
+  const dims = tensor.dims;
+  if (dims.length!==4 || dims[0]!==1 || (dims[3]!==3 && dims[1]!==3)) {
+    throw new Error('AIの出力形式が想定と異なります。');
+  }
+  const nhwc = dims[3]===3;
+  const h = nhwc ? dims[1] : dims[2];
+  const w = nhwc ? dims[2] : dims[3];
+  const n = w*h;
+  const data = tensor.data;
+  if (!w || !h || data.length!==3*n) throw new Error('AIの出力画像が不正です。');
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const image = g.createImageData(w,h);
+  for (let i=0;i<n;i++) {
+    image.data[4*i] = (data[nhwc?i*3:i]+1)*127.5;
+    image.data[4*i+1] = (data[nhwc?i*3+1:n+i]+1)*127.5;
+    image.data[4*i+2] = (data[nhwc?i*3+2:2*n+i]+1)*127.5;
+    image.data[4*i+3] = 255;
+  }
+  g.putImageData(image,0,0);
+  destination.width = crop.w;
+  destination.height = crop.h;
+  destination.getContext('2d').drawImage(c,
+    crop.x*w/size,crop.y*h/size,crop.w*w/size,crop.h*h/size,
+    0,0,destination.width,destination.height);
+}
+
+function canvasToBlob(canvas) {
+  return new Promise((resolve,reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNGを作成できませんでした。')), 'image/png')
+  );
+}
+
+async function convert() {
+  if (!hasPhoto || busy) return;
+  busy = true; controls();
+  let inputTensor, outputs;
+  const start = performance.now();
+  const key = selectedModel;
+  const config = MODELS[key];
+  try {
+    const ai = await getSession(key);
+    status(config.name+'に変換しています…\n処理中は画面が反応しにくい場合があります。','loading');
+    await paint();
+    const crop = prepareImage(before,SIZE,{
+      brighten:$('brighten').checked, faceCrop:$('faceCrop').checked
+    });
+    inputTensor = new window.ort.Tensor('float32',crop.data,[1,SIZE,SIZE,3]);
+    const inferStart = performance.now();
+    outputs = await ai.run({[ai.inputNames[0]]:inputTensor});
+    const result = outputs[ai.outputNames[0]];
+    // モデル処理が完了してからプレビューを更新する。
+    const next = document.createElement('canvas');
+    drawResult(result,crop,SIZE,next);
+    const nextBlob = await canvasToBlob(next);
+    after.width=next.width; after.height=next.height;
+    after.getContext('2d').drawImage(next,0,0);
+    resultBlob = nextBlob;
+    resultModel = key;
+    $('afterCaption').textContent=config.name;
+    showPreview(true);
+    const seconds = ((performance.now()-inferStart)/1000).toFixed(1);
+    const total = ((performance.now()-start)/1000).toFixed(1);
+    status(config.name+'が完成！ 加工 '+seconds+'秒（全体 '+total+'秒）\n画像サイズ：'+after.width+' × '+after.height+'px','success');
+  } catch (error) {
+    console.error(error);
+    status(config.name+'の変換に失敗しました。別の画風でも試してください。'+(resultBlob?' 前回の結果は保存できます。':'')+'\n詳細：'+(error.message || String(error)),'error');
+  } finally {
+    inputTensor?.dispose?.();
+    if (outputs) Object.values(outputs).forEach(t => t.dispose?.());
+    busy = false; controls();
+  }
+}
+
+function savePng() {
+  if (!resultBlob) return;
+  const url = URL.createObjectURL(resultBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mocataro-anime-' + (resultModel||'photo') + '-' + Date.now() + '.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  status('PNGの保存を開始しました。ダウンロード先を確認してね。','success');
+}
+
+async function sharePng() {
+  if (!resultBlob) return;
+  const file = new File([resultBlob],'mocataro-anime-'+(resultModel||'photo')+'.png',{type:'image/png'});
+  try {
+    if (navigator.share && navigator.canShare?.({files:[file]})) {
+      await navigator.share({files:[file]});
+    } else {
+      savePng();
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') savePng();
+  }
+}
+
+$('cameraBtn').addEventListener('click', () => $('cameraInput').click());
+$('photoBtn').addEventListener('click', () => $('photoInput').click());
+for (const id of ['cameraInput','photoInput']) {
+  $(id).addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) loadPhoto(file);
+  });
+}
+document.querySelectorAll('[data-model]').forEach(button => {
+  button.addEventListener('click',()=>{
+    if(busy)return;
+    selectedModel=button.dataset.model;
+    controls();
+    status(MODELS[selectedModel].name+'を選択しました。'+(hasPhoto?'変換ボタンを押してね。':'まず写真を選んでね。'));
+  });
+});
+$('convertBtn').addEventListener('click',convert);
+$('downloadBtn').addEventListener('click',savePng);
+$('shareBtn').addEventListener('click',sharePng);
+controls();
+</script>
+</body>
+</html>
