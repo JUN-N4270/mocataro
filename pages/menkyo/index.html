@@ -6,16 +6,16 @@
 #stage{position:relative;margin:0 auto 15px;width:100%}#card{margin:0}#move{position:absolute;left:67.407%;top:19.853%;width:28.519%;height:57.941%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#move:active{cursor:grabbing}
 #days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
 @media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
-</style>
+#adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}</style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
 <main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
 <div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
 <div><section><h2>顔写真</h2><input hidden type=file accept="image/*" id="cameraInput" capture="user"><input hidden type=file accept="image/*" id="photoInput">
 <div class="row"><button id="photoBtn" class="primary">写真を選ぶ</button><button id="cameraBtn">カメラで撮る</button></div>
 <div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
-<label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
+<details id="adjust"><summary>調整</summary><label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
 <button id="reset">位置とサイズを戻す</button>
-<details><summary>切り抜きの微調整</summary><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
+<h3>切り抜きの微調整</h3><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
 <label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
 <section><h2>取得免許</h2><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
 <label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018年4月1日" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
