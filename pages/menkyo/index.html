@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EAF6FC">
+<meta name="description" content="写真の人物をAIで切り抜き、青い背景に変更するmocataroの無料写真加工アプリ">
+<title>背景ブルー加工 | mocataro</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#EAF6FC;--ink:#34505F;--accent:#197c88;--muted:#567483;--line:#cce1eb}
+body{margin:0;padding:20px 14px max(32px,env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+main{max-width:730px;margin:auto}
+header{text-align:center;padding:12px 0 24px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1.5px;margin-bottom:10px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.25;margin:0;letter-spacing:-.035em}
+header p{font-size:15px;margin:9px 0 0;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:23px;padding:18px;box-shadow:0 7px 24px #34505f0b;margin-bottom:13px}
+h2{font-size:17px;line-height:1.35;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:13px;font-weight:800;min-height:48px;padding:11px 10px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0b472;outline-offset:3px}
+button:disabled{opacity:.43;cursor:not-allowed}
+.primary{background:var(--accent);color:white}
+.primary:active:not(:disabled){background:#136570}
+.secondary{background:#fff;border:1.5px solid #a8cddc}
+.actions,.save-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions svg{width:19px;height:19px;vertical-align:-4px;margin-right:4px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.empty{min-height:195px;border:2px dashed #b2d4df;border-radius:18px;background:linear-gradient(140deg,#edf8fb,#edf8f3);display:grid;place-content:center;text-align:center;padding:22px;margin-bottom:13px;color:var(--muted)}
+.empty svg{width:54px;height:54px;margin:0 auto 10px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empty strong{font-size:18px;color:var(--ink)}
+.empty p{font-size:14px;margin:4px 0}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;margin-bottom:13px}
+.preview.single{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto}
+figure{margin:0;min-width:0;text-align:center}
+figcaption{font-size:13px;font-weight:800;margin-bottom:6px}
+canvas{display:block;max-width:100%;width:100%;height:auto;border-radius:12px;background:#eef4f6}
+.preview.single canvas{width:auto;max-width:100%;max-height:52vh;margin:auto;object-fit:contain}
+[hidden]{display:none!important}
+.view-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#edf5f8;padding:4px;border-radius:12px;margin-bottom:12px}
+.view-tabs button{min-height:41px;background:transparent;font-size:13px;padding:7px 2px}
+.view-tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #34505f16;color:var(--accent)}
+.section{padding-top:17px;margin-top:17px;border-top:1px solid #e6eff3}
+.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.color-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;background:white;border:1.5px solid var(--line);padding:8px 2px;font-size:12px;line-height:1.35}
+.color-option.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:#f0faf8}
+.swatch{width:32px;height:32px;border-radius:50%;background:var(--swatch);border:1px solid #0001;margin-bottom:5px}
+.custom-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px}
+.custom-row input{width:50px;height:35px;padding:2px;border:1px solid var(--line);border-radius:8px;background:white}
+.custom-row output{font-family:monospace;color:var(--muted);margin-left:auto}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-option{background:white;border:1.5px solid var(--line);text-align:left;font-size:14px;padding:10px 12px}
+.mode-option small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.mode-option.active{border-color:var(--accent);background:#e6f5f4;box-shadow:0 0 0 1px var(--accent)}
+.range-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px;font-size:14px;font-weight:800}
+.range-head output{font-size:12px;color:var(--accent)}
+input[type=range]{width:100%;margin:8px 0;accent-color:var(--accent);min-height:28px;cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted)}
+.reset{min-height:35px;font-size:13px;background:#edf5f8;margin-top:9px;padding:5px 13px}
+.status{background:#eef7fa;border-radius:12px;margin-top:12px;padding:12px 13px;font-size:14px;min-height:45px;white-space:pre-line;overflow-wrap:anywhere}
+.status.error{color:#a54126;background:#fff1e8}
+.status.success{color:#216c59;background:#e9f8ef}
+.status.loading{color:#845a22;background:#fff4df}
+.loader{width:15px;height:15px;border:2px solid #d8b273;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:7px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.retry{width:100%;margin-top:10px}
+.save-row{margin-top:11px}
+.small{font-size:12px;color:var(--muted);margin:9px 0 0}
+.privacy{font-size:13px;margin:15px 3px;color:var(--muted);text-align:center}
+details{font-size:13px;margin-top:12px;color:var(--muted)}
+summary{cursor:pointer;font-weight:800;min-height:30px}
+details a{color:var(--accent);overflow-wrap:anywhere}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:25px}
+@media(min-width:600px){.panel{padding:23px}.empty{min-height:240px}}
+@media(max-width:350px){.panel{padding:13px}.color-option{font-size:11px}.mode-option{padding:8px}}
+@media(prefers-reduced-motion:reduce){.loader{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">mocataro</div>
+<h1>背景ブルー加工</h1>
+<p>人物はそのまま、背景を青に。</p>
+</header>
+<section class="panel">
+<h2>写真を選ぶ</h2>
+<div class="empty" id="empty">
+<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="38" height="28" rx="5"/><path d="M15 13l4-7h10l4 7"/><circle cx="24" cy="27" r="8"/><path d="M35 19h1"/></svg>
+<strong>人物が写った写真を選んでね！</strong>
+<p>撮影または写真を選ぶだけで自動加工。</p>
+</div>
+<div class="view-tabs" id="viewTabs" role="group" aria-label="写真の表示" hidden>
+<button data-view="result" aria-pressed="true">加工後</button>
+<button data-view="original" aria-pressed="false">元の写真</button>
+<button data-view="both" aria-pressed="false">比較</button>
+</div>
+<div class="preview single" id="preview" hidden>
+<figure id="beforeFigure"><figcaption>元の写真</figcaption><canvas id="before" aria-label="元の写真"></canvas></figure>
+<figure id="afterFigure" hidden><figcaption>加工後</figcaption><canvas id="after" aria-label="青い背景に加工した写真"></canvas></figure>
+</div>
+<div class="actions">
+<button class="primary" id="cameraBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M7 6l2-3h6l2 3"/><circle cx="12" cy="13.5" r="4"/></svg>写真を撮る</button>
+<button class="secondary" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg>写真を選ぶ</button>
+</div>
+<input id="cameraInput" type="file" accept="image/*" capture="user" hidden>
+<input id="photoInput" type="file" accept="image/*" hidden>
+<div class="section">
+<h2>背景の色</h2>
+<div class="palette" role="group" aria-label="青の色合い">
+<button class="color-option active" data-color="#72BFF4" aria-pressed="true"><span class="swatch" style="--swatch:#72BFF4"></span>水色</button>
+<button class="color-option" data-color="#2196F3" aria-pressed="false"><span class="swatch" style="--swatch:#2196F3"></span>青空</button>
+<button class="color-option" data-color="#0000FF" aria-pressed="false"><span class="swatch" style="--swatch:#0000FF"></span>純青</button>
+<button class="color-option" data-color="#185BBC" aria-pressed="false"><span class="swatch" style="--swatch:#185BBC"></span>濃い青</button>
+</div>
+<div class="custom-row"><label for="customColor">好きな色</label><input id="customColor" type="color" value="#72bff4"><output id="colorValue">#72BFF4</output></div>
+</div>
+<div class="section">
+<h2>切り抜きモード</h2>
+<div class="mode-row" role="group" aria-label="切り抜きモード">
+<button class="mode-option active" data-mode="standard" aria-pressed="true">標準<small>軽量・すばやく加工</small></button>
+<button class="mode-option" data-mode="detail" aria-pressed="false">細部重視<small>髪・服などを分類</small></button>
+</div>
+<p class="small">切り抜きがうまくいかないときは、もう一方のモードも試してね。</p>
+</div>
+<div class="section" id="adjustments">
+<h2>切り抜きの微調整</h2>
+<div class="range-head"><label for="trim">人物の残し具合</label><output id="trimValue">標準</output></div>
+<input id="trim" type="range" min="-5" max="5" value="0" step="1">
+<div class="range-labels"><span>人物を多く残す</span><span>背景を多く消す</span></div>
+<div class="range-head" style="margin-top:14px"><label for="softness">境界のぼかし</label><output id="softnessValue">標準</output></div>
+<input id="softness" type="range" min="0" max="100" value="60" step="5">
+<div class="range-labels"><span>くっきり</span><span>なめらか</span></div>
+<button id="resetEdges" class="reset" type="button">調整をリセット</button>
+</div>
+<div id="status" class="status" role="status" aria-live="polite">写真を選んでスタート！</div>
+<button id="retryBtn" class="secondary retry" hidden>もう一度切り抜く</button>
+<div class="save-row">
+<button id="saveBtn" class="primary" disabled>PNGで保存</button>
+<button id="shareBtn" class="secondary" disabled>共有・写真に保存</button>
+</div>
+<p class="small">iPhoneでは共有メニューから「画像を保存」を選べます。ブラウザによっては「ファイル」に保存されます。</p>
+</section>
+<p class="privacy">写真の加工は端末内で行います。写真のアップロードやアカウント登録は不要です。</p>
+<details>
+<summary>動作について</summary>
+<p>最初の加工時に無料のAIモデルとライブラリを取得するため、インターネット接続が必要です。人物以外の切り抜きや複雑な髪の輪郭は正確に加工できないことがあります。画像の長辺が2560pxを超える場合は縮小します。</p>
+<p>AI: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter" target="_blank" rel="noopener noreferrer">MediaPipe Image Segmenter</a></p>
+</details>
+<footer>mocataro</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
+const MODELS = {
+  standard: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+  detail: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'
+};
+const MAX_OUTPUT = 2560;
+const MAX_INPUT = 768;
+const photo = document.createElement('canvas');
+const maskCanvas = document.createElement('canvas');
+const before = $('before');
+const after = $('after');
+let hasPhoto = false, hasResult = false, busy = false;
+let selectedMode = 'standard', blue = '#72BFF4', viewMode = 'result';
+let segmenter = null, loadedMode = '', visionPromise = null;
+let currentMask = null, resultBlob = null;
+const masks = new Map();
+let renderRevision = 0, renderFrame = 0, encodeTimer = 0;
+const colorButtons = [...document.querySelectorAll('[data-color]')];
+const modeButtons = [...document.querySelectorAll('[data-mode]')];
+const viewButtons = [...document.querySelectorAll('[data-view]')];
+
+function status(message, type = '') {
+  $('status').className = 'status' + (type ? ' ' + type : '');
+  $('status').replaceChildren();
+  if (type === 'loading') {
+    const spinner = document.createElement('span');
+    spinner.className = 'loader';
+    spinner.setAttribute('aria-hidden','true');
+    $('status').append(spinner);
+  }
+  $('status').append(document.createTextNode(message));
+}
+function syncControls() {
+  $('cameraBtn').disabled = busy;
+  $('photoBtn').disabled = busy;
+  modeButtons.forEach(b => b.disabled = busy);
+  $('retryBtn').disabled = busy;
+  $('saveBtn').disabled = busy || !resultBlob;
+  $('shareBtn').disabled = busy || !resultBlob;
+  $('shareBtn').hidden = typeof navigator.share !== 'function';
+}
+function applyView() {
+  $('empty').hidden = hasPhoto;
+  $('preview').hidden = !hasPhoto;
+  $('viewTabs').hidden = !hasResult;
+  const current = hasResult ? viewMode : 'original';
+  $('preview').classList.toggle('single', current !== 'both');
+  $('beforeFigure').hidden = current === 'result';
+  $('afterFigure').hidden = !hasResult || current === 'original';
+  viewButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === current)));
+}
+function invalidateRender() {
+  renderRevision++;
+  if (renderFrame) cancelAnimationFrame(renderFrame);
+  if (encodeTimer) clearTimeout(encodeTimer);
+  renderFrame = 0;
+  encodeTimer = 0;
+  resultBlob = null;
+  syncControls();
+}
+function fittedSize(w,h,max) {
+  if (!(w > 0 && h > 0)) throw new Error('画像の大きさを取得できませんでした。');
+  const scale = Math.min(1,max/Math.max(w,h));
+  return [Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale))];
+}
+function drawFit(source, target, max) {
+  const [w,h] = fittedSize(source.naturalWidth || source.width,source.naturalHeight || source.height,max);
+  target.width = w; target.height = h;
+  const ctx = target.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source,0,0,w,h);
+}
+function readImage(file) {
+  return new Promise((resolve,reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('写真を開けませんでした。JPG・PNGなどの画像をお試しください。')); };
+    img.src = url;
+  });
+}
+const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve,0)));
+async function getSegmenter(mode) {
+  if (segmenter && loadedMode === mode) return segmenter;
+  if (segmenter) {
+    try { segmenter.close(); } catch (_) {}
+    segmenter = null;
+    loadedMode = '';
+  }
+  if (!visionPromise) {
+    visionPromise = import(BASE+'vision_bundle.mjs')
+      .then(async mod => ({mod, fileset:await mod.FilesetResolver.forVisionTasks(BASE+'wasm')}));
+    visionPromise.catch(() => { visionPromise = null; });
+  }
+  const {mod, fileset} = await visionPromise;
+  segmenter = await mod.ImageSegmenter.createFromOptions(fileset,{
+    baseOptions:{modelAssetPath:MODELS[mode],delegate:'CPU'},
+    runningMode:'IMAGE',
+    outputCategoryMask:true,
+    outputConfidenceMasks:true
+  });
+  loadedMode = mode;
+  return segmenter;
+}
+function extractMask(result, mode) {
+  const confidence = result.confidenceMasks;
+  // 標準モデル: 0=背景、1=人物。多クラスモデル: 0=背景、残り=人物。
+  const confidenceMask = confidence && (mode === 'detail' ? confidence[0] : confidence[1]);
+  let data,w,h;
+  if (confidenceMask) {
+    w = confidenceMask.width; h = confidenceMask.height;
+    const raw = confidenceMask.getAsFloat32Array();
+    data = new Float32Array(raw.length);
+    for(let i=0;i<raw.length;i++) {
+      let value = mode === 'detail' ? 1-raw[i] : raw[i];
+      data[i] = Number.isFinite(value) ? Math.max(0,Math.min(1,value)) : 0;
+    }
+  } else if (result.categoryMask) {
+    const m = result.categoryMask;
+    w = m.width; h = m.height;
+    const raw = m.getAsUint8Array();
+    data = Float32Array.from(raw,v => mode === 'detail' ? Number(v !== 0) : Number(v === 1));
+  } else {
+    throw new Error('AIの切り抜き結果がありません。');
+  }
+  if (!w || !h || data.length !== w*h) throw new Error('切り抜きデータが不正です。');
+  let count=0;
+  for(const v of data) if(v >= 0.5) count++;
+  if(count < Math.max(3,data.length*0.001)) throw new Error('人物を見つけられませんでした。明るく、人物が大きく写った写真を選ぶか、別のモードをお試しください。');
+  return {data,w,h};
+}
+function inferMask(engine, mode) {
+  const input = document.createElement('canvas');
+  drawFit(photo,input,MAX_INPUT);
+  try {
+    let mask = null;
+    // MediaPipeのコールバック内で結果をコピーして保持する。
+    engine.segment(input,result => {mask = extractMask(result,mode);});
+    if(!mask) throw new Error('切り抜き結果を取得できませんでした。');
+    return mask;
+  } finally {
+    input.width = input.height = 1;
+  }
+}
+function syncAdjustmentLabels() {
+  const n = Number($('trim').value);
+  const s = Number($('softness').value);
+  $('trimValue').textContent = n === 0 ? '標準' : n < 0 ? '人物多め '+(-n) : '背景除去強め '+n;
+  $('softnessValue').textContent = s === 60 ? '標準' : s+'%';
+}
+function buildAlpha(mask, trim, softness) {
+  const center = 0.5 + trim*0.055;
+  const width = 0.06 + softness/100*0.9;
+  const low = Math.max(0.01,center-width/2);
+  const high = Math.min(0.99,center+width/2);
+  const alpha = new Uint8ClampedArray(mask.data.length);
+  for(let i=0;i<alpha.length;i++){
+    const t = Math.max(0,Math.min(1,(mask.data[i]-low)/(high-low)));
+    alpha[i] = Math.round(255*t*t*(3-2*t));
+  }
+  return alpha;
+}
+function compositeBlue(target, source, mask, color, trim=0, softness=60) {
+  const alpha = buildAlpha(mask,trim,softness);
+  maskCanvas.width = mask.w; maskCanvas.height = mask.h;
+  const mc = maskCanvas.getContext('2d');
+  const pixels = mc.createImageData(mask.w,mask.h);
+  for(let i=0;i<alpha.length;i++) {
+    const n=i*4; pixels.data[n]=pixels.data[n+1]=pixels.data[n+2]=255; pixels.data[n+3]=alpha[i];
+  }
+  mc.putImageData(pixels,0,0);
+  if(target.width !== source.width || target.height !== source.height) {
+    target.width=source.width; target.height=source.height;
+  }
+  const c=target.getContext('2d');
+  c.globalCompositeOperation='source-over';
+  c.clearRect(0,0,target.width,target.height);
+  c.drawImage(source,0,0);
+  c.imageSmoothingEnabled=target.width!==mask.w || target.height!==mask.h;
+  c.imageSmoothingQuality='low';
+  c.globalCompositeOperation='destination-in';
+  c.drawImage(maskCanvas,0,0,target.width,target.height);
+  c.globalCompositeOperation='destination-over';
+  c.fillStyle=color;
+  c.fillRect(0,0,target.width,target.height);
+  c.globalCompositeOperation='source-over';
+}
+function drawResult() {
+  compositeBlue(after,photo,currentMask,blue,Number($('trim').value),Number($('softness').value));
+  hasResult = true;
+  applyView();
+}
+function encodeResult(revision) {
+  after.toBlob(blob => {
+    if (revision !== renderRevision) return;
+    if (!blob) {
+      resultBlob = null;
+      status('PNGを作成できませんでした。もう一度お試しください。','error');
+      $('retryBtn').hidden = false;
+    } else {
+      resultBlob = blob;
+      status('加工完了！ '+after.width+' × '+after.height+' px のPNGで保存できます。','success');
+    }
+    syncControls();
+  },'image/png');
+}
+function scheduleRender(immediate = false) {
+  if (!currentMask || !hasPhoto || busy) return;
+  invalidateRender();
+  const revision = renderRevision;
+  status('背景を合成しています…','loading');
+  const render = () => {
+    renderFrame = 0;
+    if (revision !== renderRevision) return;
+    try {
+      drawResult();
+      encodeTimer=setTimeout(() => {encodeTimer=0;encodeResult(revision);},100);
+    } catch (err) {
+      console.error(err);
+      hasResult=false;applyView();
+      status('背景を合成できませんでした。もう一度お試しください。','error');
+      $('retryBtn').hidden=false;
+    }
+  };
+  if(immediate) render(); else renderFrame = requestAnimationFrame(render);
+}
+async function segmentCurrent(force = false) {
+  if (!hasPhoto || busy) return;
+  const mode = selectedMode;
+  invalidateRender();
+  currentMask=null;
+  hasResult=false;
+  $('retryBtn').hidden=true;
+  applyView();
+  busy=true;
+  syncControls();
+  try {
+    if (!force && masks.has(mode)) {
+      currentMask=masks.get(mode);
+    } else {
+      status('AIモデルを準備しています…\n初回の読み込みには時間がかかることがあります。','loading');
+      await nextPaint();
+      const engine = await getSegmenter(mode);
+      status('人物を切り抜いています…','loading');
+      await nextPaint();
+      currentMask = inferMask(engine,mode);
+      masks.set(mode,currentMask);
+    }
+    viewMode='result';
+  } catch (err) {
+    console.error(err);
+    status('切り抜きに失敗しました。\n'+(err?.message || err)+'\n通信環境を確認するか、別のモードをお試しください。','error');
+    $('retryBtn').hidden=false;
+  } finally {
+    busy=false;
+    syncControls();
+  }
+  if (currentMask) scheduleRender(true);
+}
+async function loadPhoto(file) {
+  if(!file || busy) return;
+  busy=true; syncControls();
+  status('写真を読み込んでいます…','loading');
+  // 新しい画像の読込みに失敗した場合は直前の写真と加工結果を保持する。
+  const temp=document.createElement('canvas');
+  try {
+    const img=await readImage(file);
+    drawFit(img,temp,MAX_OUTPUT);
+    invalidateRender();
+    photo.width=temp.width;photo.height=temp.height;
+    photo.getContext('2d').drawImage(temp,0,0);
+    currentMask=null;masks.clear();hasResult=false;hasPhoto=true;
+    after.width=after.height=1;
+    drawFit(photo,before,1200);
+    applyView();
+    $('retryBtn').hidden=true;
+  } catch(err) {
+    console.error(err);
+    status(err?.message || '写真を読み込めませんでした。','error');
+    busy=false;syncControls();
+    return;
+  } finally {
+    temp.width=temp.height=1;
+  }
+  busy=false;syncControls();
+  await segmentCurrent();
+}
+function selectColor(color, render = true) {
+  blue=color.toUpperCase();
+  $('customColor').value=blue;
+  $('colorValue').textContent=blue;
+  colorButtons.forEach(b=>{
+    const active=b.dataset.color===blue;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+  if(render) scheduleRender();
+}
+function selectMode(mode) {
+  if(busy || mode===selectedMode || !MODELS[mode]) return;
+  selectedMode=mode;
+  modeButtons.forEach(b=>{
+    const active=b.dataset.mode===mode;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+  if(hasPhoto) void segmentCurrent();
+}
+function makeFileName() {
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  return 'mocataro_blue_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.png';
+}
+function savePng() {
+  if(!resultBlob || busy) return;
+  const url=URL.createObjectURL(resultBlob);
+  const a=document.createElement('a');
+  a.href=url;a.download=makeFileName();
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function sharePng() {
+  if(!resultBlob || busy) return;
+  try {
+    const file=new File([resultBlob],makeFileName(),{type:'image/png'});
+    if(!navigator.share || (navigator.canShare && !navigator.canShare({files:[file]}))) {
+      savePng();return;
+    }
+    await navigator.share({files:[file]});
+  } catch(err) {
+    if(err?.name === 'AbortError') return;
+    status('共有できませんでした。「PNGで保存」をお試しください。','error');
+  }
+}
+$('cameraBtn').addEventListener('click',()=>{$('cameraInput').value='';$('cameraInput').click();});
+$('photoBtn').addEventListener('click',()=>{$('photoInput').value='';$('photoInput').click();});
+for(const input of [$('cameraInput'),$('photoInput')]){
+  input.addEventListener('change',()=>{if(input.files?.[0]) void loadPhoto(input.files[0]);});
+}
+colorButtons.forEach(b=>b.addEventListener('click',()=>selectColor(b.dataset.color)));
+$('customColor').addEventListener('input',e=>selectColor(e.target.value));
+modeButtons.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
+viewButtons.forEach(b=>b.addEventListener('click',()=>{viewMode=b.dataset.view;applyView();}));
+for(const input of [$('trim'),$('softness')]){
+  input.addEventListener('input',()=>{syncAdjustmentLabels();scheduleRender();});
+}
+$('resetEdges').addEventListener('click',()=>{
+  $('trim').value=0;$('softness').value=60;syncAdjustmentLabels();scheduleRender();
+});
+$('retryBtn').addEventListener('click',()=>void segmentCurrent(true));
+$('saveBtn').addEventListener('click',savePng);
+$('shareBtn').addEventListener('click',sharePng);
+selectColor(blue,false);syncAdjustmentLabels();syncControls();applyView();
+</script>
+</body>
+</html>
