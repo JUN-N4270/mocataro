@@ -17,7 +17,7 @@
 <button id="reset">位置とサイズを戻す</button>
 <h3>切り抜きの微調整</h3><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
 <label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
-<section><h2>取得免許</h2><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
+<section><h2>取得免許</h2><small>1〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
 <label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>右上の表示<input id="badge" value="ごほうび用" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<textarea id="issuer" rows="3" maxlength="36">おうち公安委員会</textarea><small>長い名前は最大3行に折り返します。改行もできます。</small></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
 <section><h2>設定の保存</h2><small>写真・入力内容・取得免許・調整値をこのブラウザに1件保存します。次回は自動で復元します。変更後はもう一度保存してください。</small>
@@ -246,7 +246,10 @@ function paint(){
  }
  box(445,121,2,65,navy);
  label(val('birth')?birthLabel(val('birth'))+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
- box(44,309,657,53,'#f8d77a');label('★　がんばった証　★',372,336,29,620,'#684413','center');
+ const count=document.querySelectorAll('#days input:checked').length;
+ const [grade,bg,fg]=count===9?['ゴールド免許','#f8d77a','#604008']:
+ count>=1&&count<=3?['グリーン免許','#18784c','#fff']:['ブルー免許','#1963ae','#fff'];
+ box(44,309,657,53,bg);label('★　'+grade+'　・　'+count+' / 9 段 取得　★',372,336,29,620,fg,'center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
  const z=+$('r2').value/100;$('v2').value=$('r2').value+'%';
