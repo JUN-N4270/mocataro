@@ -3,19 +3,22 @@
 *{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:22px;color:#183653;background:#f2f6fa;font:15px/1.6 system-ui,sans-serif}header,.row{display:flex;align-items:center;gap:10px}header{margin-bottom:20px}header b{color:#13649d;font-size:21px}h1{font-size:18px;margin:0;border-left:1px solid #bbcede;padding-left:12px}main{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:start}aside{position:sticky;top:0;background:#f2f6fa;padding:12px 0;z-index:1}canvas{display:block;width:100%;border-radius:4% / 6.35%;box-shadow:0 8px 24px #18365322;margin-bottom:20px}section{padding:20px;border-radius:18px;background:white;margin-bottom:16px;border:1px solid #deE7ef}h2{font-size:18px;margin:0 0 12px}button,input,textarea{font:inherit;font-size:16px;color:inherit;border-radius:11px;border:1px solid #bfd1e2;background:white;padding:10px;min-width:0}button{cursor:pointer;font-weight:bold;color:#195d91;flex:1}button:disabled{opacity:.5}button[aria-pressed=true],.primary{background:#185b97;color:white;border-color:#185b97}label{display:block;margin-top:11px;font-weight:600}input,textarea{display:block;width:100%;font-weight:400;margin-top:4px}input[type=range]{padding:0;accent-color:#156198;margin:8px 0;height:26px}output{float:right;color:#256093}small,.status,p{font-size:13px;color:#526881}.status{margin:10px 0;white-space:pre-line}.error{color:#ac3924}summary{cursor:pointer;font-weight:bold;margin:14px 0}#reset{font-size:14px;padding:6px 12px}p{text-align:center} [hidden]{display:none}
 @media(max-width:800px){main{display:block}body{padding:0 12px 20px;max-width:620px}header{margin:12px 0 0}canvas{margin:0 auto 12px;width:min(100%,60vh)}aside{padding:10px 0}section{padding:16px}aside p{display:none}button{font-size:14px}}
 @media(max-height:480px){aside{position:static}}
+#stage{position:relative;margin:0 auto 15px;width:100%}#card{margin:0}#move{position:absolute;left:67.407%;top:19.853%;width:28.519%;height:57.941%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#move:active{cursor:grabbing}
+#days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
+@media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
 </style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
-<main><aside><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas>
+<main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
 <div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
 <div><section><h2>顔写真</h2><input hidden type=file accept="image/*" id="cameraInput" capture="user"><input hidden type=file accept="image/*" id="photoInput">
 <div class="row"><button id="photoBtn" class="primary">写真を選ぶ</button><button id="cameraBtn">カメラで撮る</button></div>
 <div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
-<label>左右<output id="v0"></output><input type=range id="r0" min="-100" max="100" value="0"></label><label>上下<output id="v1"></output><input type=range id="r1" min="-100" max="100" value="0"></label><label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
+<label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
 <button id="reset">位置とサイズを戻す</button>
 <details><summary>切り抜きの微調整</summary><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
 <label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
-<section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
-<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
+<section><h2>取得免許</h2><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
+<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018年4月1日" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<input id="issuer" value="おうち公安委員会" maxlength="32"></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">九九をぜんぶ言えること
 毎日たのしく練習すること</textarea></label></section>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
@@ -208,24 +211,33 @@ function paint(){
  label('★',46,69,52,62,'#d79b28');label(val('titleText'),115,69,54,639,navy);
  box(787,43,244,51,navy);label('ごほうび用',909,69,30,213,'white','center');
  box(44,116,992,4,navy);
- for(const [y,key,id,h] of [[121,'氏　名','nameText',80],[201,'住　所','address',70],[271,'交　付','date',70],[409,'条　件','terms',120]]){
+ for(const [y,key,id,h] of [[121,'氏　名','nameText',66],[187,'住　所','address',60],[247,'交　付','date',60],[364,'条　件','terms',111]]){
  box(44,y,132,h,'#e2eef9');label(key,110,y+h/2,30,115,navy,'center');box(44,y+h-2,657,2,navy);
  if(id==='terms'){
  const lines=val(id).split('\n').slice(0,4);
  if(val(id).split('\n').length>4)lines[3]=val(id).split('\n').slice(3).join(' ');
  lines.forEach((l,i)=>label(l,192,y+(i+.5)*h/lines.length,Math.min(31,105/lines.length),498))
- }else label(val(id),192,y+h/2,id==='nameText'?42:32,500)
+ }else label(val(id),192,y+h/2,id==='nameText'?35:31,id==='nameText'?240:500)
  }
- box(44,351,657,56,'#f8d77a');label('★　がんばった証　・　ずっと有効　★',372,380,29,620,'#684413','center');
+ box(445,121,2,65,navy);
+ label(val('birth')?val('birth').replace(/生$/,'')+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
+ box(44,309,657,53,'#f8d77a');label('★　がんばった証　・　ずっと有効　★',372,336,29,620,'#684413','center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
- const [dx,dy,z]=[0,1,2].map(i=>{let n=+$('r'+i).value;$('v'+i).value=n+'%';return n/100});
+ const z=+$('r2').value/100;$('v2').value=$('r2').value+'%';
  c.translate(x+w/2+w*dx,y+h/2+h*dy);
  if(hasResult){let k=Math.max(w/after.width,h/after.height)*z;c.drawImage(after,-after.width*k/2,-after.height*k/2,after.width*k,after.height*k)}
  else{c.scale(z,z);c.fillStyle='#eaf7ff';for(const [cy,r] of [[-42,78],[205,150]]){c.beginPath();c.arc(0,cy,r,0,Math.PI*2);c.fill()}}
  c.restore();
- box(44,551,992,3,navy);label('こども免許証',45,601,32,246,navy);label('MOCATARO',315,603,23,166,navy);
- label(val('issuer'),916,601,34,413,ink,'right');
+ box(44,485,657,156,navy);label('取得',110,539,34,112,'white','center');label('免許',110,586,34,112,'white','center');
+ for(let i=0;i<9;i++){
+  const a=176+Math.floor(i/3)*174,b=487+(i%3)*51,on=$('dan'+(i+1)).checked;
+  box(a,b,172,49,on?'#e2f0ff':'white');label((i+1)+'の段',a+13,b+25,30,100);
+  c.lineWidth=2;c.strokeStyle=navy;c.strokeRect(a+124,b+10,29,29);
+  if(on){c.strokeStyle='#c33728';c.lineWidth=6;c.beginPath();c.moveTo(a+127,b+21);c.lineTo(a+137,b+34);c.lineTo(a+156,b+6);c.stroke()}
+ }
+ label('こども免許証',820,565,24,188,navy,'center');
+ label(val('issuer'),820,610,29,205,'#ae3827','center');
  c.strokeStyle='#cb4838';c.lineWidth=4;c.strokeRect(943,565,78,78);
  ['合','格','認','定'].forEach((t,i)=>label(t,965+i%2*34,588+Math.floor(i/2)*33,30,31,'#cb4838','center'));
 }
@@ -234,15 +246,35 @@ function refresh(){
  const rev=++renderRevision;
  encodeTimer=setTimeout(()=>card.toBlob(blob=>{if(rev!==renderRevision)return;resultBlob=blob;syncControls();if(!blob)status('保存画像を作成できませんでした。','error')},'image/png'),90)
 }
-function resetPosition(){for(let i=0;i<3;i++)$('r'+i).value=i===2?100:0}
+let dx=0,dy=0,drag=null;
+function resetPosition(){dx=dy=0;drag=null;$('r2').value=100}
+const move=$('move'),limit=n=>Math.max(-1,Math.min(1,n));
+move.onpointerdown=e=>{
+ if(!hasResult||busy||drag||e.button!==0)return;
+ move.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy,rect:move.getBoundingClientRect()};
+};
+move.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId||busy)return;
+ dx=limit(drag.dx+(e.clientX-drag.x)/drag.rect.width);
+ dy=limit(drag.dy+(e.clientY-drag.y)/drag.rect.height);
+ refresh();
+};
+move.onlostpointercapture=move.onpointercancel=move.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null};
+move.onkeydown=e=>{
+ if(!hasResult||busy||!e.key.startsWith('Arrow'))return;
+ e.preventDefault();dx=limit(dx+0.01*((e.key==='ArrowRight')-(e.key==='ArrowLeft')));
+ dy=limit(dy+0.01*((e.key==='ArrowDown')-(e.key==='ArrowUp')));refresh()
+};
+$('days').onchange=refresh;
 $('reset').onclick=()=>{resetPosition();refresh()};
 $('fields').oninput=refresh;
-for(let i=0;i<3;i++)$('r'+i).oninput=refresh;
+$('r2').oninput=refresh;
 for(const id of ['trim','softness'])$(id).oninput=()=>scheduleRender();
 function scheduleRender(){
  if(!currentMask||busy)return;
  compositeBlue(after,photo,currentMask,blue,+$('trim').value,+$('softness').value);
- hasResult=true;refresh();status('切り抜き完了。写真の位置と大きさを調整できます。');
+ hasResult=true;refresh();status('切り抜き完了。写真をドラッグして位置を調整できます。');
 }
 async function segmentCurrent(force = false) {
   if (!hasPhoto || busy) return;
