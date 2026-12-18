@@ -40,6 +40,11 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
  .printPage:last-child{page-break-after:auto;break-after:auto}
  #printArea canvas{display:block;width:210mm;height:297mm;border:none}
 }
+.types{border:0;padding:0;margin:0 0 14px;min-width:0}
+.types legend{font-weight:700}
+.types label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0}
+.types input{width:19px;height:19px;flex:none;accent-color:#1278a6}
+.types label:first-of-type{border-bottom:1px solid #cee5ee;font-weight:bold}
 </style>
 </head>
 <body>
@@ -57,20 +62,18 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
 <p class="hint">写真はこの端末内で処理します。サーバーへのアップロードはしません。横長・縦長どちらの写真も選べます。</p>
 </div>
 <div class="panel">
-<div class="settingRow">
-<label for="level">計算の種類</label>
-<select id="level">
-<option value="mix" selected>いろいろミックス</option>
-<option value="one_add_carry">1桁＋1桁（繰り上がりあり）</option>
-<option value="one_add_no_carry">1桁＋1桁（繰り上がりなし）</option>
-<option value="one_sub">1桁−1桁</option>
-<option value="two_one_add">2桁＋1桁（繰り上がりあり）</option>
-<option value="two_one_sub">2桁−1桁（繰り下がりあり）</option>
-<option value="two_add_carry">2桁＋2桁（繰り上がりあり）</option>
-<option value="two_sub_borrow">2桁−2桁（繰り下がりあり）</option>
-<option value="multiply">掛け算（九九）</option>
-</select>
-</div>
+<fieldset class="types">
+<legend>計算の種類（複数選択可）</legend>
+<label><input type="checkbox" id="allTypes" checked>すべて選ぶ</label>
+<label><input type="checkbox" name="mode" value="one_add_carry" checked>1桁＋1桁（繰り上がりあり）</label>
+<label><input type="checkbox" name="mode" value="one_add_no_carry" checked>1桁＋1桁（繰り上がりなし）</label>
+<label><input type="checkbox" name="mode" value="one_sub" checked>1桁−1桁</label>
+<label><input type="checkbox" name="mode" value="two_one_add" checked>2桁＋1桁（繰り上がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_one_sub" checked>2桁−1桁（繰り下がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_add_carry" checked>2桁＋2桁（繰り上がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_sub_borrow" checked>2桁−2桁（繰り下がりあり）</label>
+<label><input type="checkbox" name="mode" value="multiply" checked>掛け算（九九）</label>
+</fieldset>
 <div class="settingRow">
 <label for="maxAnswer">答えの上限</label>
 <select id="maxAnswer">
@@ -80,7 +83,7 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
 <div class="row">
 <button id="newSet" type="button">🔄 問題を変更する</button>
 </div>
-<p class="hint">36マスを自動作成。イラストシートの数字は各問題の答えと連動します。答えの重複もOK。</p>
+<p class="hint">チェックして「問題を変更する」を押すと、選んだ種類を混ぜて36問作ります。イラストシートの数字は各問題の答えと連動します。答えの重複もOK。</p>
 <div class="row">
 <button id="printBoth" type="button" style="width:100%">🖨 2枚を印刷</button>
 </div>
@@ -193,7 +196,6 @@ function render(){
  drawProblem($("printProblem"));drawAnswer($("printAnswer"));
 }
 function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
-function pick(array){return array[randInt(0,array.length-1)];}
 function makeQuestion(mode,max){
  let a,b,ans,op;
  for(let k=0;k<3000;k++){
@@ -219,30 +221,44 @@ function makeQuestion(mode,max){
  }
  return null;
 }
-const MIX_MODES=["one_add_carry","one_add_no_carry","one_sub","two_one_add","two_one_sub","two_add_carry","two_sub_borrow","multiply"];
-function generate(){
- const selectedMode=$("level").value;
- let max=Number($("maxAnswer").value);
- if((selectedMode==="two_add_carry"||selectedMode==="mix")&&max<30){max=30;$("maxAnswer").value="30";}
- const items=[];
- let attempts=0;
- while(items.length<36&&attempts<10000){
-  attempts++;
-  let mode=selectedMode;
-  if(mode==="mix")mode=pick(MIX_MODES);
-  const question=makeQuestion(mode,max);
-  if(question)items.push(question);
- }
- if(items.length!==36){
-  $("status").textContent="この条件では36問を作成できません。答えの上限を上げてください。";
-  return;
- }
+const types=[...document.querySelectorAll('input[name="mode"]')];
+const allTypes=$("allTypes");
+allTypes.addEventListener("change",()=>{
+ for(const type of types)type.checked=allTypes.checked;
+});
+for(const type of types)type.addEventListener("change",()=>{
+ const count=types.filter(t=>t.checked).length;
+ allTypes.checked=count===types.length;
+ allTypes.indeterminate=count>0&&count<types.length;
+});
+function shuffle(items){
  for(let i=items.length-1;i>0;i--){
   const j=randInt(0,i);[items[i],items[j]]=[items[j],items[i]];
  }
+}
+function generate(){
+ const modes=types.filter(t=>t.checked).map(t=>t.value);
+ if(!modes.length){
+  $("status").textContent="計算の種類を1つ以上選んでください。";
+  return;
+ }
+ let max=Number($("maxAnswer").value);
+ const adjusted=modes.includes("two_add_carry")&&max<30;
+ if(adjusted){max=30;$("maxAnswer").value="30";}
+ shuffle(modes);
+ const items=[];
+ for(let i=0;i<36;i++){
+  const question=makeQuestion(modes[i%modes.length],max);
+  if(!question){
+   $("status").textContent="この条件では36問を作成できません。答えの上限を上げてください。";
+   return;
+  }
+  items.push(question);
+ }
+ shuffle(items);
  problems=items.map(x=>x.q);answers=items.map(x=>x.a);
  render();
- $("status").textContent=`新しい問題を作成しました！`;
+ $("status").textContent=adjusted?"2桁＋2桁の繰り上がりを含むため、答えの上限を30に変更しました。":"新しい問題を作成しました！";
 }
 $("photoInput").addEventListener("change",async event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
