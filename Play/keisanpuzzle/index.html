@@ -84,7 +84,7 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
 <div class="row">
 <button id="newSet" type="button">🔄 問題を変更する</button>
 </div>
-<p class="hint">チェックして「問題を変更する」を押すと、選んだ種類を混ぜて36問作ります。イラストシートの数字は各問題の答えと連動します。答えの重複もOK。</p>
+<p class="hint">チェックして「問題を変更する」を押すと、選んだ種類を混ぜて36問作ります。イラストシートの数字は各問題の答えと連動します。同じ答えの回数や位置ができるだけ偏らないようにします。</p>
 <div class="row">
 <button id="printBoth" type="button" style="width:100%">🖨 2枚を印刷</button>
 </div>
@@ -197,33 +197,102 @@ function render(){
  drawProblem($("printProblem"));drawAnswer($("printAnswer"));
 }
 function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
-function makeQuestion(mode,max){
- let a,b,ans,op;
- for(let k=0;k<3000;k++){
-  switch(mode){
-   case "one_add_carry":
-    a=randInt(1,9);b=randInt(1,9);if(a+b<10)continue;ans=a+b;op="+";break;
-   case "one_add_no_carry":
-    a=randInt(1,8);b=randInt(1,9-a);ans=a+b;op="+";break;
-   case "one_sub":
-    a=randInt(2,9);b=randInt(1,a-1);ans=a-b;op="-";break;
-   case "two_one_add":
-    a=randInt(11,98);b=randInt(1,9);if(a%10+b<10)continue;ans=a+b;op="+";break;
-   case "two_one_sub_no_borrow":
-    a=randInt(11,99);if(a%10===0)continue;
-    b=randInt(1,a%10);ans=a-b;op="-";break;
-   case "two_one_sub":
-    a=randInt(20,99);b=randInt(1,9);if(a%10>=b)continue;ans=a-b;op="-";break;
-   case "two_add_carry":
-    a=randInt(10,99);b=randInt(10,99);if(a%10+b%10<10)continue;ans=a+b;op="+";break;
-   case "two_sub_borrow":
-    a=randInt(20,99);b=randInt(10,a-1);if(a%10>=b%10)continue;ans=a-b;op="-";break;
-   case "multiply":
-    a=randInt(1,9);b=randInt(1,9);ans=a*b;op="×";break;
-  }
-  if(ans>=0&&ans<=max)return{q:`${a}${op}${b}`,a:ans};
+// 答えごとに、条件に合う式をまとめる。
+function questionPool(mode,max){
+ const pool=new Map();
+ function add(a,op,b){
+  const value=op==="+"?a+b:op==="-"?a-b:a*b;
+  if(value>max)return;
+  if(!pool.has(value))pool.set(value,[]);
+  pool.get(value).push(`${a}${op}${b}`);
  }
- return null;
+ const twoDigits=mode.startsWith("two_");
+ const bothTwo=twoDigits&&!mode.startsWith("two_one_");
+ for(let a=twoDigits?10:1;a<=(twoDigits?99:9);a++){
+  for(let b=bothTwo?10:1;b<=(bothTwo?99:9);b++){
+   const carry=a%10+b%10>=10,borrow=a%10<b%10;
+   switch(mode){
+    case "one_add_carry":
+    case "two_one_add":
+    case "two_add_carry":
+     if(carry&&!(mode==="two_one_add"&&a===99))add(a,"+",b);
+     break;
+    case "one_add_no_carry":if(!carry)add(a,"+",b);break;
+    case "one_sub":if(a>b)add(a,"-",b);break;
+    case "two_one_sub_no_borrow":if(!borrow)add(a,"-",b);break;
+    case "two_one_sub":
+    case "two_sub_borrow":if(a>=20&&a>b&&borrow)add(a,"-",b);break;
+    case "multiply":add(a,"×",b);break;
+   }
+  }
+ }
+ return pool;
+}
+
+// 既に割り当てた答えも交換候補にして、使用回数が最少の答えを増やす。
+function balancedItems(modes,max){
+ const pools=modes.map(mode=>questionPool(mode,max));
+ if(pools.some(pool=>!pool.size))return null;
+ const slots=[],counts=Array(max+1).fill(0);
+ for(let i=0;i<36;i++){
+  const start={pool:pools[i%pools.length]};
+  const queue=[start],seen=new Set([start.pool]);
+  let best,lowest=Infinity;
+  for(const slot of queue){
+   const values=[...slot.pool.keys()];
+   shuffle(values);
+   for(const value of values){
+    if(counts[value]<lowest){
+     lowest=counts[value];
+     best={slot,value};
+    }
+   }
+   if(lowest===0)break;
+   for(const other of slots){
+    if(!seen.has(other.pool)&&slot.pool.has(other.value)){
+     other.parent=slot;
+     seen.add(other.pool);
+     queue.push(other);
+    }
+   }
+  }
+  counts[best.value]++;
+  let {slot,value}=best;
+  while(slot){
+   const old=slot.value;
+   slot.value=value;
+   if(slot===start)break;
+   value=old;
+   slot=slot.parent;
+  }
+  slots.push(start);
+ }
+ const used=new Map();
+ return slots.map(({pool,value})=>{
+  const formulas=pool.get(value);
+  const index=(used.get(formulas)||0)%formulas.length;
+  if(index===0)shuffle(formulas);
+  used.set(formulas,index+1);
+  return {q:formulas[index],a:value};
+ });
+}
+
+// 上下左右・斜めに同じ答えが並びにくい配置を選ぶ。
+function spread(items){
+ let best,minimum=Infinity;
+ for(let attempt=0;attempt<120;attempt++){
+  shuffle(items);
+  let score=0;
+  for(let i=0;i<36;i++){
+   for(let j=Math.max(0,i-7);j<i;j++){
+    if(items[i].a!==items[j].a||Math.abs(i%6-j%6)>1)continue;
+    score+=i-j===1||i-j===6?3:1;
+   }
+  }
+  if(score<minimum){minimum=score;best=items.slice();}
+  if(!score)break;
+ }
+ return best;
 }
 const types=[...document.querySelectorAll('input[name="mode"]')];
 const allTypes=$("allTypes");
@@ -250,16 +319,12 @@ function generate(){
  const adjusted=modes.includes("two_add_carry")&&max<30;
  if(adjusted){max=30;$("maxAnswer").value="30";}
  shuffle(modes);
- const items=[];
- for(let i=0;i<36;i++){
-  const question=makeQuestion(modes[i%modes.length],max);
-  if(!question){
-   $("status").textContent="この条件では36問を作成できません。答えの上限を上げてください。";
-   return;
-  }
-  items.push(question);
+ const selected=balancedItems(modes,max);
+ if(!selected){
+  $("status").textContent="この条件では36問を作成できません。答えの上限を上げてください。";
+  return;
  }
- shuffle(items);
+ const items=spread(selected);
  problems=items.map(x=>x.q);answers=items.map(x=>x.a);
  render();
  $("status").textContent=adjusted?"2桁＋2桁の繰り上がりを含むため、答えの上限を30に変更しました。":"新しい問題を作成しました！";
