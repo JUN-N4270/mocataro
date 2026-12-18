@@ -44,7 +44,10 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
 .types legend{font-weight:700}
 .types label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0}
 .types input{width:19px;height:19px;flex:none;accent-color:#1278a6}
-.types label:first-of-type{border-bottom:1px solid #cee5ee;font-weight:bold}
+.units,.tables{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr))}
+.tables{grid-template-columns:repeat(3,1fr);gap:0}
+.units strong{display:block;margin:10px 0 4px;color:#1278a6}
+.types > label{border-bottom:1px solid #cee5ee;font-weight:bold}
 </style>
 </head>
 <body>
@@ -65,15 +68,43 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
 <fieldset class="types">
 <legend>計算の種類（複数選択可）</legend>
 <label><input type="checkbox" id="allTypes" checked>すべて選ぶ</label>
-<label><input type="checkbox" name="mode" value="one_add_carry" checked>1桁＋1桁（繰り上がりあり）</label>
+<div class="units">
+<div><strong>10の練習・何十の計算</strong>
+<label><input type="checkbox" name="mode" value="make_ten" checked>10をつくる足し算</label>
+<label><input type="checkbox" name="mode" value="from_ten" checked>10からの引き算</label>
+<label><input type="checkbox" name="mode" value="teen_sub" checked>10いくつからの繰り下がり（13−8など）</label>
+<label><input type="checkbox" name="mode" value="tens_add" checked>何十＋何十</label>
+<label><input type="checkbox" name="mode" value="tens_sub" checked>何十−何十</label>
+<label><input type="checkbox" name="mode" value="tens_one" checked>何十−1桁</label></div>
+<div><strong>足し算</strong>
 <label><input type="checkbox" name="mode" value="one_add_no_carry" checked>1桁＋1桁（繰り上がりなし）</label>
-<label><input type="checkbox" name="mode" value="one_sub" checked>1桁−1桁</label>
+<label><input type="checkbox" name="mode" value="one_add_carry" checked>1桁＋1桁（繰り上がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_one_add_no_carry" checked>2桁＋1桁（繰り上がりなし）</label>
 <label><input type="checkbox" name="mode" value="two_one_add" checked>2桁＋1桁（繰り上がりあり）</label>
-<label><input type="checkbox" name="mode" value="two_one_sub" checked>2桁−1桁（繰り下がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_add_no_carry" checked>2桁＋2桁（繰り上がりなし）</label>
+<label><input type="checkbox" name="mode" value="two_add_carry" checked>2桁＋2桁（繰り上がりあり）</label></div>
+<div><strong>引き算</strong>
+<label><input type="checkbox" name="mode" value="one_sub" checked>1桁−1桁</label>
 <label><input type="checkbox" name="mode" value="two_one_sub_no_borrow" checked>2桁−1桁（繰り下がりなし）</label>
-<label><input type="checkbox" name="mode" value="two_add_carry" checked>2桁＋2桁（繰り上がりあり）</label>
-<label><input type="checkbox" name="mode" value="two_sub_borrow" checked>2桁−2桁（繰り下がりあり）</label>
-<label><input type="checkbox" name="mode" value="multiply" checked>掛け算（九九）</label>
+<label><input type="checkbox" name="mode" value="two_one_sub" checked>2桁−1桁（繰り下がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_sub_no_borrow" checked>2桁−2桁（繰り下がりなし）</label>
+<label><input type="checkbox" name="mode" value="two_sub_borrow" checked>2桁−2桁（繰り下がりあり）</label></div>
+<div><strong>掛け算・割り算</strong>
+<label><input type="checkbox" id="allTables" checked>九九（すべての段）</label>
+<div class="tables">
+<label><input type="checkbox" name="mode" value="table_1" checked>1の段</label>
+<label><input type="checkbox" name="mode" value="table_2" checked>2の段</label>
+<label><input type="checkbox" name="mode" value="table_3" checked>3の段</label>
+<label><input type="checkbox" name="mode" value="table_4" checked>4の段</label>
+<label><input type="checkbox" name="mode" value="table_5" checked>5の段</label>
+<label><input type="checkbox" name="mode" value="table_6" checked>6の段</label>
+<label><input type="checkbox" name="mode" value="table_7" checked>7の段</label>
+<label><input type="checkbox" name="mode" value="table_8" checked>8の段</label>
+<label><input type="checkbox" name="mode" value="table_9" checked>9の段</label>
+</div>
+<label><input type="checkbox" name="mode" value="divide" checked>割り算（余りなし）</label>
+</div>
+</div>
 </fieldset>
 <div class="settingRow">
 <label for="maxAnswer">答えの上限</label>
@@ -201,10 +232,17 @@ function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
 function questionPool(mode,max){
  const pool=new Map();
  function add(a,op,b){
-  const value=op==="+"?a+b:op==="-"?a-b:a*b;
+  const value=op==="+"?a+b:op==="-"?a-b:op==="÷"?a/b:a*b;
   if(value>max)return;
   if(!pool.has(value))pool.set(value,[]);
   pool.get(value).push(`${a}${op}${b}`);
+ }
+ if(mode.startsWith("table_")||mode==="divide"){
+  for(let a=1;a<=9;a++)for(let b=1;b<=9;b++){
+   if(mode==="divide")add(a*b,"÷",b);
+   else if(mode==="table_"+a)add(a,"×",b);
+  }
+  return pool;
  }
  const twoDigits=mode.startsWith("two_");
  const bothTwo=twoDigits&&!mode.startsWith("two_one_");
@@ -222,7 +260,15 @@ function questionPool(mode,max){
     case "two_one_sub_no_borrow":if(!borrow)add(a,"-",b);break;
     case "two_one_sub":
     case "two_sub_borrow":if(a>=20&&a>b&&borrow)add(a,"-",b);break;
-    case "multiply":add(a,"×",b);break;
+    case "make_ten":if(a+b===10)add(a,"+",b);break;
+    case "from_ten":if(a===1)add(10,"-",b);break;
+    case "teen_sub":if(a<b)add(10+a,"-",b);break;
+    case "tens_add":add(10*a,"+",10*b);break;
+    case "tens_sub":if(a>b)add(10*a,"-",10*b);break;
+    case "tens_one":if(a>=2)add(10*a,"-",b);break;
+    case "two_one_add_no_carry":
+    case "two_add_no_carry":if(!carry&&a+b<100)add(a,"+",b);break;
+    case "two_sub_no_borrow":if(a>b&&!borrow)add(a,"-",b);break;
    }
   }
  }
@@ -231,11 +277,19 @@ function questionPool(mode,max){
 
 // 既に割り当てた答えも交換候補にして、使用回数が最少の答えを増やす。
 function balancedItems(modes,max){
+ // 九九は全体で1単元とし、その中で選んだ段に均等配分する。
+ const tables=modes.filter(mode=>mode.startsWith("table_"));
+ const units=modes.filter(mode=>!mode.startsWith("table_"));
+ if(tables.length)units.push("tables");
+ shuffle(units);
  const pools=modes.map(mode=>questionPool(mode,max));
  if(pools.some(pool=>!pool.size))return null;
+ let tableIndex=0;
  const slots=[],counts=Array(max+1).fill(0);
  for(let i=0;i<36;i++){
-  const start={pool:pools[i%pools.length]};
+  const unit=units[i%units.length];
+  const mode=unit==="tables"?tables[tableIndex++%tables.length]:unit;
+  const start={pool:pools[modes.indexOf(mode)]};
   const queue=[start],seen=new Set([start.pool]);
   let best,lowest=Infinity;
   for(const slot of queue){
@@ -296,14 +350,23 @@ function spread(items){
 }
 const types=[...document.querySelectorAll('input[name="mode"]')];
 const allTypes=$("allTypes");
-allTypes.addEventListener("change",()=>{
- for(const type of types)type.checked=allTypes.checked;
-});
-for(const type of types)type.addEventListener("change",()=>{
- const count=types.filter(t=>t.checked).length;
- allTypes.checked=count===types.length;
- allTypes.indeterminate=count>0&&count<types.length;
-});
+const tableTypes=types.filter(t=>t.value.startsWith("table_"));
+function syncSelection(){
+ for(const [control,list] of [[allTypes,types],[$("allTables"),tableTypes]]){
+  const count=list.filter(t=>t.checked).length;
+  control.checked=count===list.length;
+  control.indeterminate=count>0&&count<list.length;
+ }
+ $("status").textContent=types.filter(t=>t.checked).map(t=>t.value).join()==="make_ten"
+  ?"「10をつくる足し算」だけでは答えがすべて10になります。":"";
+}
+for(const [control,list] of [[allTypes,types],[$("allTables"),tableTypes]]){
+ control.addEventListener("change",()=>{
+  for(const type of list)type.checked=control.checked;
+  syncSelection();
+ });
+}
+for(const type of types)type.addEventListener("change",syncSelection);
 function shuffle(items){
  for(let i=items.length-1;i>0;i--){
   const j=randInt(0,i);[items[i],items[j]]=[items[j],items[i]];
@@ -327,7 +390,9 @@ function generate(){
  const items=spread(selected);
  problems=items.map(x=>x.q);answers=items.map(x=>x.a);
  render();
- $("status").textContent=adjusted?"2桁＋2桁の繰り上がりを含むため、答えの上限を30に変更しました。":"新しい問題を作成しました！";
+ $("status").textContent=new Set(answers).size===1
+  ?`答えがすべて${answers[0]}になります。ほかの単元を混ぜると、答えの種類を増やせます。`
+  :adjusted?"2桁＋2桁の繰り上がりを含むため、答えの上限を30に変更しました。":"新しい問題を作成しました！";
 }
 $("photoInput").addEventListener("change",async event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
