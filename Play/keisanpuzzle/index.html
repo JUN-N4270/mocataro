@@ -70,6 +70,7 @@ select{padding:11px;border:1px solid #9CCFE8;border-radius:10px;background:white
 <label><input type="checkbox" name="mode" value="one_sub" checked>1桁−1桁</label>
 <label><input type="checkbox" name="mode" value="two_one_add" checked>2桁＋1桁（繰り上がりあり）</label>
 <label><input type="checkbox" name="mode" value="two_one_sub" checked>2桁−1桁（繰り下がりあり）</label>
+<label><input type="checkbox" name="mode" value="two_one_sub_no_borrow" checked>2桁−1桁（繰り下がりなし）</label>
 <label><input type="checkbox" name="mode" value="two_add_carry" checked>2桁＋2桁（繰り上がりあり）</label>
 <label><input type="checkbox" name="mode" value="two_sub_borrow" checked>2桁−2桁（繰り下がりあり）</label>
 <label><input type="checkbox" name="mode" value="multiply" checked>掛け算（九九）</label>
@@ -208,6 +209,9 @@ function makeQuestion(mode,max){
     a=randInt(2,9);b=randInt(1,a-1);ans=a-b;op="-";break;
    case "two_one_add":
     a=randInt(11,98);b=randInt(1,9);if(a%10+b<10)continue;ans=a+b;op="+";break;
+   case "two_one_sub_no_borrow":
+    a=randInt(11,99);if(a%10===0)continue;
+    b=randInt(1,a%10);ans=a-b;op="-";break;
    case "two_one_sub":
     a=randInt(20,99);b=randInt(1,9);if(a%10>=b)continue;ans=a-b;op="-";break;
    case "two_add_carry":
