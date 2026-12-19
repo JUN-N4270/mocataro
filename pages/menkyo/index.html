@@ -15,13 +15,12 @@
 <div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
 <details id="adjust"><summary>調整</summary><label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
 <button id="reset">位置とサイズを戻す</button>
-<h3>切り抜きの微調整</h3><div class="row"><button data-mode="detail" aria-pressed="true">細部重視</button><button data-mode="standard" aria-pressed="false">標準</button></div>
-<label>人物の残し具合<input id="trim" type=range min="-5" max="5" value="0"></label><label>境界のぼかし<input type=range id="softness" value="60"></label></details></section>
+</details></section>
 <section><h2>取得免許</h2><small>1〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
-<label>免許の名前<input id="titleText" value="かけ算免許証" maxlength="32"></label><label>右上の表示<input id="badge" value="◯◯小　◯年◯組" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<textarea id="issuer" rows="3" maxlength="36">◯◯小算数委員会</textarea><small>長い名前は最大3行に折り返します。改行もできます。</small></label>
+<label>右上の表示<input id="badge" value="◯◯小　◯年◯組" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<textarea id="issuer" rows="3" maxlength="36">◯◯小算数委員会</textarea><small>長い名前は最大3行に折り返します。改行もできます。</small></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
-<section><h2>設定の保存</h2><small>写真・入力内容・取得免許・調整値をこのブラウザに1件保存します。次回は自動で復元します。変更後はもう一度保存してください。</small>
-<div class="row" style="margin-top:12px"><button class="primary" id="keep">この端末に保存</button><button id="forget">保存データを削除</button></div><div id="note" role="status" class="status"></div></section>
+<section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。<br>写真と入力内容はこのブラウザに1件保存されます。変更後はもう一度一時保存してください。</small>
+<div class="row" style="margin-top:12px"><button class="primary" id="keep">一時保存</button><button id="forget">保存データを削除</button></div><div id="note" role="status" class="status"></div></section>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
 <footer style="text-align:center;padding:18px 0 30px;border-top:1px solid #d5e1ed">
 <p>📱 mocataroのInstagramはこちら↓↓</p>
@@ -32,7 +31,6 @@
 const $ = id => document.getElementById(id);
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
 const MODELS = {
-  standard: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
   detail: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'
 };
 const MAX_OUTPUT = 2560;
@@ -42,13 +40,13 @@ const maskCanvas = document.createElement('canvas');
 const before = document.createElement('canvas');
 const after = document.createElement('canvas');
 let hasPhoto = false, hasResult = false, busy = false;
-let selectedMode = 'detail', blue = '#72BFF4', viewMode = 'result';
+const selectedMode='detail', blue='#72BFF4';
 let segmenter = null, loadedMode = '', visionPromise = null;
 let currentMask = null, resultBlob = null;
-const masks = new Map();
+
 let renderRevision = 0, renderFrame = 0, encodeTimer = 0;
 const colorButtons = [...document.querySelectorAll('[data-color]')];
-const modeButtons = [...document.querySelectorAll('[data-mode]')];
+
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 
 function status(message, type = '') {
@@ -66,7 +64,7 @@ function syncControls() {
   $('keep').disabled=busy;
   $('cameraBtn').disabled = busy;
   $('photoBtn').disabled = busy;
-  modeButtons.forEach(b => b.disabled = busy);
+
   $('retryBtn').disabled = busy;
   $('saveBtn').disabled = busy || !resultBlob || !hasResult;
   $('shareBtn').disabled = busy || !resultBlob || !hasResult;
@@ -128,22 +126,21 @@ async function getSegmenter(mode) {
 }
 function extractMask(result, mode) {
   const confidence = result.confidenceMasks;
-  // 標準モデルは出力が1枚ならそれが人物の確率。多クラスモデル: 0=背景、残り=人物。
-  const confidenceMask = confidence && (mode === 'detail' ? confidence[0] : (confidence[1] ?? confidence[0]));
+  const confidenceMask = confidence?.[0];
   let data,w,h;
   if (confidenceMask) {
     w = confidenceMask.width; h = confidenceMask.height;
     const raw = confidenceMask.getAsFloat32Array();
     data = new Float32Array(raw.length);
     for(let i=0;i<raw.length;i++) {
-      let value = mode === 'detail' ? 1-raw[i] : raw[i];
+      let value = 1-raw[i];
       data[i] = Number.isFinite(value) ? Math.max(0,Math.min(1,value)) : 0;
     }
   } else if (result.categoryMask) {
     const m = result.categoryMask;
     w = m.width; h = m.height;
     const raw = m.getAsUint8Array();
-    data = Float32Array.from(raw,v => mode === 'detail' ? Number(v !== 0) : Number(v === 1));
+    data = Float32Array.from(raw,v => Number(v !== 0));
   } else {
     throw new Error('AIの切り抜き結果がありません。');
   }
@@ -166,9 +163,15 @@ function inferMask(engine, mode) {
     input.width = input.height = 1;
   }
 }
-function buildAlpha(mask, trim, softness) {
-  const center = 0.5 + trim*0.055;
-  const width = 0.06 + softness/100*0.9;
+function buildAlpha(mask) {
+  // 人物の推定領域で確信度が低い画素の割合に応じ、輪郭を残す。
+  let pixels=0, uncertain=0;
+  for(const p of mask.data){
+    if(p>=0.5){pixels++; if(p<0.85)uncertain++}
+  }
+  const ratio=Math.min(1,3*uncertain/Math.max(1,pixels));
+  const center=0.5-0.055*ratio;
+  const width=0.54+0.18*ratio;
   const low = Math.max(0.01,center-width/2);
   const high = Math.min(0.99,center+width/2);
   const alpha = new Uint8ClampedArray(mask.data.length);
@@ -178,8 +181,8 @@ function buildAlpha(mask, trim, softness) {
   }
   return alpha;
 }
-function compositeBlue(target, source, mask, color, trim=0, softness=60) {
-  const alpha = buildAlpha(mask,trim,softness);
+function compositeBlue(target, source, mask, color) {
+  const alpha = buildAlpha(mask);
   maskCanvas.width = mask.w; maskCanvas.height = mask.h;
   const mc = maskCanvas.getContext('2d');
   const pixels = mc.createImageData(mask.w,mask.h);
@@ -254,7 +257,7 @@ function paint(){
  box(0,0,1080,680,'#fffefa');
  for(let y=0;y<680;y+=9){c.strokeStyle='#edf4fa';c.lineWidth=1;c.beginPath();for(let x=0;x<=1080;x+=5)c.lineTo(x,y+5*Math.sin(x/21+y/20));c.stroke()}
  c.lineWidth=4;c.strokeStyle=navy;c.beginPath();c.roundRect(14,14,1052,652,34);c.stroke();
- label('★',46,69,52,62,'#d79b28');label(val('titleText'),115,69,54,639,navy);
+ label('★',46,69,52,62,'#d79b28');label('かけ算免許証',115,69,54,639,navy);
  box(787,43,244,51,navy);label(val('badge'),909,69,30,213,'white','center');
  box(44,116,992,4,navy);
  for(const [y,key,id,h] of [[121,'氏　名','nameText',66],[187,'住　所','address',60],[247,'交　付','date',60],[364,'条　件','terms',111]]){
@@ -320,15 +323,15 @@ $('days').onchange=refresh;
 $('reset').onclick=()=>{resetPosition();refresh()};
 $('fields').oninput=refresh;
 $('r2').oninput=refresh;
-for(const id of ['trim','softness'])$(id).oninput=()=>scheduleRender();
+
 function scheduleRender(){
  if(!currentMask||busy)return;
- compositeBlue(after,photo,currentMask,blue,+$('trim').value,+$('softness').value);
+ compositeBlue(after,photo,currentMask,blue);
  hasResult=true;refresh();status('切り抜き完了。写真をドラッグして位置を調整できます。');
 }
 async function segmentCurrent(force = false) {
   if (!hasPhoto || busy) return;
-  const modes = [selectedMode, selectedMode === "detail" ? "standard" : "detail"];
+
   invalidateRender();
   currentMask=null;
   hasResult=false;
@@ -337,28 +340,12 @@ async function segmentCurrent(force = false) {
   busy=true;
   syncControls();
   try {
-    for (const mode of modes) {
-      try {
-        if (!force && masks.has(mode)) {
-          currentMask=masks.get(mode);
-        } else {
-          const label=mode==='detail'?'細部重視':'標準';
-          status(mode===selectedMode ? 'AIモデルを準備しています…' : '「'+label+'」で再試行しています…','loading');
-          await nextPaint();
-          const engine=await getSegmenter(mode);
-          status('「'+label+'」で人物を切り抜いています…','loading');
-          await nextPaint();
-          currentMask=inferMask(engine,mode);
-          masks.set(mode,currentMask);
-        }
-        markMode(mode);
-        break;
-      } catch (error) {
-        if(mode===modes[1]) throw error;
-        console.warn(error);
-      }
-    }
-    viewMode='result';
+    status('AIモデルを準備しています…','loading');
+    await nextPaint();
+    const engine=await getSegmenter(selectedMode);
+    status('人物を切り抜いています…','loading');
+    await nextPaint();
+    currentMask=inferMask(engine,selectedMode);
   } catch (err) {
     console.error(err);
     status('切り抜きに失敗しました。\n'+(err?.message || err),'error');
@@ -381,7 +368,7 @@ async function loadPhoto(file) {
     invalidateRender();
     photo.width=temp.width;photo.height=temp.height;
     photo.getContext('2d').drawImage(temp,0,0);
-    currentMask=null;masks.clear();hasResult=false;hasPhoto=true;
+    currentMask=null;hasResult=false;hasPhoto=true;
     after.width=after.height=1;
     resetPosition();
     paint();
@@ -396,19 +383,6 @@ async function loadPhoto(file) {
   }
   busy=false;syncControls();
   await segmentCurrent();
-}
-function selectMode(mode) {
-  if(busy || mode===selectedMode || !MODELS[mode]) return;
-  markMode(mode);
-  if(hasPhoto) void segmentCurrent();
-}
-function markMode(mode) {
-  selectedMode=mode;
-  modeButtons.forEach(b=>{
-    const active=b.dataset.mode===mode;
-    b.classList.toggle('active',active);
-    b.setAttribute('aria-pressed',String(active));
-  });
 }
 function makeFileName() {
   const d=new Date();
@@ -440,7 +414,7 @@ $('cameraBtn').addEventListener('click',()=>{$('cameraInput').value='';$('camera
 $('photoBtn').addEventListener('click',()=>{$('photoInput').value='';$('photoInput').click();});
 
 for(const input of [$('cameraInput'),$('photoInput')])input.onchange=()=>loadPhoto(input.files[0]);
-modeButtons.forEach(b=>b.onclick=()=>selectMode(b.dataset.mode));
+
 $('retryBtn').onclick=()=>segmentCurrent(true);
 $('saveBtn').onclick=savePng;$('shareBtn').onclick=sharePng;
 const controls=[...document.querySelectorAll('#fields input,#fields textarea,#days input,#adjust input')];
@@ -471,7 +445,7 @@ async function manage(action){
    const data={fields,dx,dy,selectedMode,mask:currentMask};
    if(hasPhoto)data.image=await new Promise((resolve,reject)=>photo.toBlob(b=>b?resolve(b):reject(Error()),'image/png'));
    await draft('put',data);
-   note.textContent='このブラウザに保存しました。';
+   note.textContent='このブラウザに一時保存しました。';
   }else if(action==='delete'){
    await draft('delete');
    note.textContent='保存データを削除しました。編集中の内容は画面に残ります。';
@@ -479,12 +453,12 @@ async function manage(action){
    const data=await draft('get');
    if(!data)return;
    for(const el of controls)if(el.id in data.fields)el[el.type==='checkbox'?'checked':'value']=data.fields[el.id];
-   dx=data.dx;dy=data.dy;markMode(data.selectedMode);
+   dx=data.dx;dy=data.dy;
    refresh();
    if(data.image){
     drawFit(await readImage(data.image),photo,MAX_OUTPUT);
-    hasPhoto=true;currentMask=data.mask;
-    if(currentMask){masks.set(selectedMode,currentMask);scheduleRender()}
+    hasPhoto=true;currentMask=data.selectedMode===selectedMode ? data.mask : null;
+    if(currentMask){scheduleRender()}
     else await segmentCurrent();
    }
    note.textContent='保存した設定を復元しました。';
