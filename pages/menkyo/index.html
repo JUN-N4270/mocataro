@@ -6,7 +6,8 @@
 #stage{position:relative;margin:0 auto 15px;width:100%}#card{margin:0}#move{position:absolute;left:67.407%;top:19.853%;width:28.519%;height:57.941%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#move:active{cursor:grabbing}
 #days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
 @media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
-#adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}#snapshot{position:absolute;inset:0;width:100%;height:100%;border-radius:4% / 6.35%;-webkit-touch-callout:default}#hint{display:block;text-align:center;margin:-6px 0 8px}</style>
+#adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}#snapshot{position:absolute;inset:0;width:100%;height:100%;border-radius:4% / 6.35%;-webkit-touch-callout:default}#hint{display:block;text-align:center;margin:-6px 0 8px}#keep,#fresh,#listBtn{padding:11px 2px;font-size:14px}#choices .row{margin-top:12px}#saved article{border-top:1px solid #d4e0ed;padding:12px 0;overflow-wrap:anywhere}#saved small{display:block;margin:4px 0 8px}#saved button,#choices button{font-size:14px}#saved button:last-child{color:#a43535;flex:.55}
+</style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
 <main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><img id="snapshot" hidden alt="完成した免許証" /><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
 <small id="hint" hidden>写真枠の外を長押しして画像を保存できます</small><div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
@@ -19,8 +20,9 @@
 <section><h2>取得免許</h2><small>1〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
 <label>右上の表示<input id="badge" value="◯◯小　◯年◯組" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<textarea id="issuer" rows="3" maxlength="36">◯◯小算数委員会</textarea><small>長い名前は最大3行に折り返します。改行もできます。</small></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
-<section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。<br>写真と入力内容はこのブラウザに1件保存されます。変更後はもう一度一時保存してください。</small>
-<div class="row" style="margin-top:12px"><button class="primary" id="keep">一時保存</button><button id="forget">保存データを削除</button></div><div id="note" role="status" class="status"></div></section>
+<section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。</small>
+<div class="row" style="margin-top:12px"><button class="primary" id="keep">一時保存</button><button id="fresh">新規作成</button><button id="listBtn" aria-expanded="false" aria-controls="saved">保存一覧</button></div>
+<div id="choices" hidden><div class="row"><button id="overwrite">上書き保存</button><button id="copy">別の免許証として保存</button></div></div><div id="saved" hidden></div><div id="note" role="status" class="status"></div></section>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
 <footer style="text-align:center;padding:18px 0 30px;border-top:1px solid #d5e1ed">
 <p>📱 mocataroのInstagramはこちら↓↓</p>
@@ -295,6 +297,7 @@ function paint(){
  ['合','格','認','定'].forEach((t,i)=>label(t,965+i%2*34,588+Math.floor(i/2)*33,30,31,'#cb4838','center'));
 }
 function refresh(){
+ if(!working){dirty=true;$('note').textContent='';$('choices').hidden=true;}
  paint();clearTimeout(encodeTimer);resultBlob=null;syncControls();
  const rev=++renderRevision;
  encodeTimer=setTimeout(()=>card.toBlob(blob=>{if(rev!==renderRevision)return;resultBlob=blob;syncControls();if(blob&&hasResult)showSnapshot(blob,rev);if(!blob)status('保存画像を作成できませんでした。','error')},'image/png'),90)
@@ -418,7 +421,11 @@ for(const input of [$('cameraInput'),$('photoInput')])input.onchange=()=>loadPho
 $('retryBtn').onclick=()=>segmentCurrent(true);
 $('saveBtn').onclick=savePng;$('shareBtn').onclick=sharePng;
 const controls=[...document.querySelectorAll('#fields input,#fields textarea,#days input,#adjust input')];
-function draft(action,data){
+const panel=document.querySelector('main'),note=$('note');
+const values=()=>Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
+const defaults=values();
+let active=null,working=true,dirty=false;
+function draft(action,key,data){
  return new Promise((resolve,reject)=>{
   const open=indexedDB.open('mocataro-menkyo',1);
   open.onupgradeneeded=()=>open.result.createObjectStore('cards');
@@ -426,51 +433,106 @@ function draft(action,data){
   open.onsuccess=()=>{
    const db=open.result;
    try{
-    const tx=db.transaction('cards',action==='get'?'readonly':'readwrite');
+    const tx=db.transaction('cards',['get','list'].includes(action)?'readonly':'readwrite');
     const store=tx.objectStore('cards');
-    const req=action==='put'?store.put(data,'last'):store[action]('last');
-    tx.oncomplete=()=>resolve(req.result);
+    const rows=[];
+    const req=action==='list'?store.openCursor():action==='put'?store.put(data,key):store[action](key);
+    if(action==='list')req.onsuccess=()=>{
+     const cursor=req.result;
+     if(!cursor)return;
+     const {fields,updated=0}=cursor.value;
+     rows.push({key:cursor.key,updated,name:fields.nameText?.trim()||'名前未入力',count:Object.keys(fields).filter(k=>/^dan[1-9]$/.test(k)&&fields[k]).length});
+     cursor.continue();
+    };
+    tx.oncomplete=()=>resolve(action==='list'?rows.sort((a,b)=>b.updated-a.updated):req.result);
     tx.onabort=()=>reject(tx.error);
    }catch(e){reject(e)}finally{db.close()}
   };
  });
 }
-async function manage(action){
- const panel=document.querySelector('main'),note=$('note');
- panel.inert=true;
- try{
-  if(action==='put'){
-   note.textContent='保存中…';
-   const fields=Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
-   const data={fields,dx,dy,selectedMode,mask:currentMask};
-   if(hasPhoto)data.image=await new Promise((resolve,reject)=>photo.toBlob(b=>b?resolve(b):reject(Error()),'image/png'));
-   await draft('put',data);
-   note.textContent='このブラウザに一時保存しました。';
-  }else if(action==='delete'){
-   await draft('delete');
-   note.textContent='保存データを削除しました。編集中の内容は画面に残ります。';
-  }else{
-   const data=await draft('get');
-   if(!data)return;
-   for(const el of controls)if(el.id in data.fields)el[el.type==='checkbox'?'checked':'value']=data.fields[el.id];
-   dx=data.dx;dy=data.dy;
-   refresh();
-   if(data.image){
-    drawFit(await readImage(data.image),photo,MAX_OUTPUT);
-    hasPhoto=true;currentMask=data.selectedMode===selectedMode ? data.mask : null;
-    if(currentMask){scheduleRender()}
-    else await segmentCurrent();
-   }
-   note.textContent='保存した設定を復元しました。';
+function toggleList(show){
+ $('saved').hidden=!show;
+ $('listBtn').setAttribute('aria-expanded',String(show));
+}
+async function listCards(){
+ const rows=await draft('list'),box=$('saved');
+ box.replaceChildren();
+ if(!rows.length)box.textContent='一時保存した免許証はありません。';
+ for(const row of rows){
+  const item=document.createElement('article');
+  function add(tag,text){
+   const el=document.createElement(tag);el.textContent=text;item.append(el);return el;
   }
+  add('strong',(active===row.key?'編集中　':'')+row.name);
+  add('small',row.count+' / 9 段　'+(row.updated?new Date(row.updated).toLocaleString('ja-JP'):'以前の保存データ'));
+  const buttons=add('div','');buttons.className='row';
+  const load=add('button','読み込む'),del=add('button','削除');
+  buttons.append(load,del);
+  load.onclick=()=>manage('load',row.key);
+  del.onclick=()=>{if(confirm('「'+row.name+'」の保存データを削除しますか？'))manage('delete',row.key)};
+  box.append(item);
+ }
+ return rows;
+}
+async function restore(key){
+ const data=key===null?{fields:defaults}:await draft('get',key);
+ if(!data)throw Error('Missing draft');
+ const image=data.image?await readImage(data.image):null;
+ invalidateRender();
+ active=key;resetPosition();
+ for(const el of controls)el[el.type==='checkbox'?'checked':'value']=data.fields[el.id]??defaults[el.id];
+ dx=data.dx??0;dy=data.dy??0;
+ hasPhoto=!!image;hasResult=false;currentMask=null;
+ photo.width=photo.height=after.width=after.height=1;
+ $('snapshot').removeAttribute('src');$('retryBtn').hidden=true;
+ status('人物を自動で切り抜き、背景を水色にします。');
+ refresh();
+ if(image){
+  drawFit(image,photo,MAX_OUTPUT);
+  currentMask=data.selectedMode===selectedMode?data.mask:null;
+  if(currentMask)scheduleRender();else await segmentCurrent();
+ }
+ dirty=false;toggleList(false);
+ note.textContent=key===null?'新しい免許証を作成できます。':'一時保存した免許証を読み込みました。';
+}
+async function manage(action,key=null){
+ if(busy||working&&action!=='start')return;
+ if(['load','fresh'].includes(action)&&dirty&&!confirm('未保存の変更を破棄して切り替えますか？'))return;
+ working=true;panel.inert=true;$('choices').hidden=true;
+ try{
+  if(action==='start'){
+   const rows=await listCards();
+   if(rows.length)await restore(rows[0].key);
+  }else if(action==='put'){
+   note.textContent='保存中…';
+   const data={fields:values(),dx,dy,selectedMode,mask:currentMask,updated:Date.now()};
+   if(hasPhoto)data.image=await new Promise((resolve,reject)=>photo.toBlob(b=>b?resolve(b):reject(Error()),'image/png'));
+   const id=key??crypto.randomUUID();
+   await draft('put',id,data);
+   active=id;dirty=false;toggleList(false);
+   note.textContent=key===null?'新しく一時保存しました。':'上書き保存しました。';
+  }else if(action==='delete'){
+   await draft('delete',key);
+   if(key===active){active=null;dirty=true}
+   note.textContent='保存データを削除しました。編集中の内容は画面に残ります。';
+   await listCards();
+  }else if(action==='list'){
+   if($('saved').hidden){await listCards();toggleList(true)}else toggleList(false);
+  }else await restore(key);
  }catch(e){
   console.error(e);
-  note.textContent=({put:'保存できませんでした。空き容量とブラウザの設定をご確認ください。',get:'保存データを読み込めませんでした。',delete:'削除できませんでした。'})[action];
- }finally{panel.inert=false}
+  note.textContent=action==='put'?'保存できませんでした。空き容量とブラウザの設定をご確認ください。':'保存データを操作できませんでした。';
+ }finally{panel.inert=false;working=false}
 }
-$('keep').onclick=()=>manage('put');
-$('forget').onclick=()=>{if(confirm('このブラウザに保存した写真と設定を削除しますか？'))manage('delete')};
-document.querySelector('main').addEventListener('input',()=>$('note').textContent='');
+$('keep').onclick=()=>{
+ if(active===null)return manage('put');
+ toggleList(false);
+ $('choices').hidden=!$('choices').hidden;
+};
+$('copy').onclick=()=>manage('put');
+$('overwrite').onclick=()=>manage('put',active);
+$('fresh').onclick=()=>manage('fresh');
+$('listBtn').onclick=()=>manage('list');
 refresh();
-manage('get');
+manage('start');
 </script></html>
