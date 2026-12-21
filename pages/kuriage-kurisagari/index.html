@@ -136,6 +136,22 @@ header p {
   min-width: 0;
 }
 
+/* 教材プレビュー */
+
+.paper-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  object-fit: contain;
+  background: #FFFFFF;
+  border-radius: 6px;
+  margin: 0 0 6px;
+}
+
+.download-button + .paper-preview {
+  margin-top: 12px;
+}
+
 /* ボタン文字の自動調整 */
 
 .download-button {
@@ -230,22 +246,26 @@ footer {
 
       <div class="paper-item">
         <div class="paper-name">花丸弁当</div>
-        <a class="download-button" href="../../print/obento-2.png" download="obento-2.png" aria-label="花丸弁当 プリント①をダウンロード">
+        <img class="paper-preview" src="../../print/obento-2.png" alt="弁当箱のプレビュー" decoding="async">
+        <a class="download-button" href="../../print/obento-2.png" download="obento-2.png" aria-label="花丸弁当 弁当箱をダウンロード">
           <span class="download-icon" aria-hidden="true">⬇️</span>
-          プリント①
+          弁当箱
         </a>
-        <a class="download-button" href="../../print/obento-1.png" download="obento-1.png" aria-label="花丸弁当 プリント②をダウンロード">
+        <img class="paper-preview" src="../../print/obento-1.png" alt="具材のプレビュー" decoding="async">
+        <a class="download-button" href="../../print/obento-1.png" download="obento-1.png" aria-label="花丸弁当 具材をダウンロード">
           <span class="download-icon" aria-hidden="true">⬇️</span>
-          プリント②
+          具材
         </a>
       </div>
 
       <div class="paper-item">
         <div class="paper-name">計算ぬり絵</div>
+        <img class="paper-preview" src="../../print/nurie-dragon.png" alt="ドラゴンのプレビュー" decoding="async">
         <a class="download-button" href="../../print/nurie-dragon.png" download="nurie-dragon.png" aria-label="計算ぬり絵 ドラゴンをダウンロード">
           <span class="download-icon" aria-hidden="true">⬇️</span>
           ドラゴン
         </a>
+        <img class="paper-preview" src="../../print/nurie-cat.png" alt="ねこのプレビュー" decoding="async">
         <a class="download-button" href="../../print/nurie-cat.png" download="nurie-cat.png" aria-label="計算ぬり絵 ねこをダウンロード">
           <span class="download-icon" aria-hidden="true">⬇️</span>
           ねこ
@@ -254,10 +274,12 @@ footer {
 
       <div class="paper-item">
         <div class="paper-name">計算パズル</div>
+        <img class="paper-preview" src="../../print/keisan-piece.png" alt="ピースのプレビュー" decoding="async">
         <a class="download-button" href="../../print/keisan-piece.png" download="keisan-piece.png" aria-label="計算パズル ピースをダウンロード">
           <span class="download-icon" aria-hidden="true">⬇️</span>
           ピース
         </a>
+        <img class="paper-preview" src="../../print/keisan-sheet.png" alt="問題シートのプレビュー" decoding="async">
         <a class="download-button" href="../../print/keisan-sheet.png" download="keisan-sheet.png" aria-label="計算パズル 問題シートをダウンロード">
           <span class="download-icon" aria-hidden="true">⬇️</span>
           問題シート
