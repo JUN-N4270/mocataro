@@ -7,10 +7,10 @@
 #days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
 @media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
 #adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}#snapshot{position:absolute;inset:0;width:100%;height:100%;border-radius:4% / 6.35%;-webkit-touch-callout:default}#hint{display:block;text-align:center;margin:-6px 0 8px}#keep,#fresh,#listBtn{padding:11px 2px;font-size:14px}#choices .row{margin-top:12px}#saved article{border-top:1px solid #d4e0ed;padding:12px 0;overflow-wrap:anywhere}#saved small{display:block;margin:4px 0 8px}#saved button,#choices button{font-size:14px}#saved button:last-child{color:#a43535;flex:.55}
-</style>
+#batch{width:min(94vw,830px);max-height:92dvh;border:none;border-radius:20px;padding:20px;color:#183653;overscroll-behavior:contain}#batch::backdrop{background:#112d49a8}body:has(dialog[open]){overflow:hidden}#batch h2{margin:0}#closePrint{margin-left:auto;flex:none}#batch select{display:block;width:100%;font-size:16px;padding:10px 5px;margin-top:5px;border:1px solid #bfd1e2;border-radius:10px;color:#183653;background:white}#batch .row label{flex:1}#batch .tick{display:flex;align-items:center;gap:9px;padding:7px 0;margin:3px 0;overflow-wrap:anywhere}#batch input{width:20px;height:20px;flex:none;margin:0;accent-color:#185b97}#batch h3{margin:12px 0 2px}#batch button{font-size:14px}#people{max-height:220px;overflow:auto}#people label{border-bottom:1px solid #edf2f7}#batch .row{margin:8px 0}#paperWrap{background:#e7eef5;padding:15px;border-radius:12px}#paper{position:relative;background:white;box-shadow:0 2px 10px #153c5c25;margin:auto}#paper div{position:absolute;background:#f1f7fc;display:grid;place-items:center;text-align:center;font-size:11px;overflow:hidden;overflow-wrap:anywhere;color:#184a83}#paper.lines div{outline:1px dashed #92a4b4}#make,#pdfLink,#pdfSave{width:100%;padding:12px;text-align:center}#pdfLink:not([hidden]),#pdfSave:not([hidden]){display:block;font-weight:bold;color:#185b97}#pdfLink{background:#e4f1ff;border-radius:10px}#batch .layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}#printOpen{margin-top:10px;width:100%;background:#e1edf9}#batch p{margin:9px 0}@media(max-width:680px){#batch .layout{display:block}#batch{padding:14px}#paperWrap{margin-top:12px}#people{max-height:162px}}#batch #size{padding-inline:2px;font-size:clamp(13px,4vw,16px)}</style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
 <main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><img id="snapshot" hidden alt="完成した免許証" /><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
-<small id="hint" hidden>写真枠の外を長押しして画像を保存できます</small><div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
+<small id="hint" hidden>写真枠の外を長押しして画像を保存できます</small><div class="row"><button class="primary" id="saveBtn">免許証をPNGで保存</button><button id="shareBtn" hidden>共有・写真に保存</button></div><button id="printOpen">A4 まとめて印刷</button><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
 <div><section><h2>顔写真</h2><input hidden type=file accept="image/*" id="cameraInput" capture="user"><input hidden type=file accept="image/*" id="photoInput">
 <div class="row"><button id="photoBtn" class="primary">写真を選ぶ</button><button id="cameraBtn">カメラで撮る</button></div>
 <div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
@@ -28,7 +28,24 @@
 <p>📱 mocataroのInstagramはこちら↓↓</p>
 <a href="https://www.instagram.com/mocataro_asobo/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px">
 <img src="../../images/Taphere.PNG" alt="タップしてモカタロのInstagramを開く" width="105" height="35" style="display:block">
-</a></footer>
+</a></footer><dialog id="batch" aria-labelledby="heading">
+<div class="row"><h2 id="heading">A4 まとめて印刷</h2><button id="closePrint" aria-label="閉じる">✕</button></div>
+<div class="layout"><div>
+<label>カードサイズ<select id="size">
+<option>免許証 85.6×54mm（実寸）</option><option>大きめ 90×57mm（A7より小）</option><option>特大 130×82mm（A6より小）</option><option>ジャンボ 180×113mm（A5より小）</option></select></label>
+<div class="row"><label>A4 1枚あたり<select id="slots"></select></label><label>1人あたり<select id="copies"></select></label></div>
+<label class="tick"><input type="checkbox" id="cut" checked>切り取り線を付ける</label>
+<h3>印刷する免許証</h3>
+<small>編集中のカードは写真なしでも試せます。保存分は下から選べます。</small>
+<div class="row"><button id="all">保存分を全選択</button><button id="none">選択解除</button></div>
+<div id="people"></div></div>
+<div><div id="paperWrap"><div id="paper"></div></div>
+<div class="row" id="nav"><button id="prev">前へ</button><b id="pageNo"></b><button id="next">次へ</button></div>
+<p id="total" role="status"></p>
+<button class="primary" id="make">印刷用PDFを作る</button>
+<a hidden id="pdfLink" target="_blank" rel="noopener">PDFを開く・印刷</a>
+<a hidden id="pdfSave" download="mocataro-A4.pdf">PDFを保存</a>
+<p>印刷設定は「A4・実際のサイズ（100%）」を選んでください。</p></div></div></dialog>
 <script>
 const $ = id => document.getElementById(id);
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
@@ -63,7 +80,7 @@ function status(message, type = '') {
   $('status').append(document.createTextNode(message));
 }
 function syncControls() {
-  $('keep').disabled=busy;
+  $('keep').disabled=busy;$('printOpen').disabled=busy;
   $('cameraBtn').disabled = busy;
   $('photoBtn').disabled = busy;
 
@@ -250,12 +267,15 @@ function showSnapshot(blob,revision){
 function paint(){
  $('snapshot').hidden=true;
  if(!hasResult)$('hint').hidden=true;
- const c=ctx;
+ $('v2').value=$('r2').value+'%';
+ renderCard(ctx,values(),dx,dy,after,hasResult);
+}
+function renderCard(c,fields,dx,dy,after,hasResult){
  c.setTransform(2,0,0,2,0,0);
  function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function label(t,x,y,size,max,color=ink,align='left'){
  c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;c.font='bold '+size+'px "Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif';if(t)c.fillText(t,x,y,max)}
- const val=id=>$(id).value.trim();
+ const val=id=>fields[id].trim();
  box(0,0,1080,680,'#fffefa');
  for(let y=0;y<680;y+=9){c.strokeStyle='#edf4fa';c.lineWidth=1;c.beginPath();for(let x=0;x<=1080;x+=5)c.lineTo(x,y+5*Math.sin(x/21+y/20));c.stroke()}
  c.lineWidth=4;c.strokeStyle=navy;c.beginPath();c.roundRect(14,14,1052,652,34);c.stroke();
@@ -272,20 +292,20 @@ function paint(){
  }
  box(445,121,2,65,navy);
  label(val('birth')?birthLabel(val('birth'))+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
- const count=document.querySelectorAll('#days input:checked').length;
+ const count=Array.from({length:9},(_,i)=>fields['dan'+(i+1)]).filter(Boolean).length;
  const [grade,bg,fg]=count===9?['ゴールド免許','#f8d77a','#604008']:
  count>=1&&count<=3?['グリーン免許','#18784c','#fff']:['ブルー免許','#1963ae','#fff'];
  box(44,309,657,53,bg);label(count===9?'⭐️かけ算マスター⭐️':'★　'+grade+'　・　'+count+' / 9 段 取得　★',372,336,count===9?35:29,620,fg,'center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
- const z=+$('r2').value/100;$('v2').value=$('r2').value+'%';
+ const z=+fields.r2/100;
  c.translate(x+w/2+w*dx,y+h/2+h*dy);
  if(hasResult){let k=Math.max(w/after.width,h/after.height)*z;c.drawImage(after,-after.width*k/2,-after.height*k/2,after.width*k,after.height*k)}
  else{c.scale(z,z);c.fillStyle='#eaf7ff';for(const [cy,r] of [[-42,78],[205,150]]){c.beginPath();c.arc(0,cy,r,0,Math.PI*2);c.fill()}}
  c.restore();
  box(44,485,657,156,navy);label('取得',110,539,34,112,'white','center');label('免許',110,586,34,112,'white','center');
  for(let i=0;i<9;i++){
-  const a=176+Math.floor(i/3)*174,b=487+(i%3)*51,on=$('dan'+(i+1)).checked;
+  const a=176+Math.floor(i/3)*174,b=487+(i%3)*51,on=fields['dan'+(i+1)];
   box(a,b,172,49,on?'#e2f0ff':'white');label((i+1)+'の段',a+13,b+25,30,100);
   c.lineWidth=2;c.strokeStyle=navy;c.strokeRect(a+124,b+10,29,29);
   if(on){c.strokeStyle='#c33728';c.lineWidth=6;c.beginPath();c.moveTo(a+127,b+21);c.lineTo(a+137,b+34);c.lineTo(a+156,b+6);c.stroke()}
@@ -425,9 +445,10 @@ const panel=document.querySelector('main'),note=$('note');
 const values=()=>Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
 const defaults=values();
 let active=null,working=true,dirty=false;
-function draft(action,key,data){
+function draft(action,key,data,fromPrototype=false){
+ if(fromPrototype&&!['get','list'].includes(action))throw Error('読み取り専用');
  return new Promise((resolve,reject)=>{
-  const open=indexedDB.open('mocataro-menkyo',1);
+  const open=indexedDB.open(fromPrototype?'mocataro-menkyo-print-test':'mocataro-menkyo',1);
   open.onupgradeneeded=()=>open.result.createObjectStore('cards');
   open.onerror=()=>reject(open.error);
   open.onsuccess=()=>{
@@ -535,4 +556,151 @@ $('fresh').onclick=()=>manage('fresh');
 $('listBtn').onclick=()=>manage('list');
 refresh();
 manage('start');
+
+// A4 layouts in millimetres
+const formats=[[85.6,54,2,5],[90,57,2,4],[130,82,2,2],[180,113,1,2]];
+let pageIndex=0,pdfUrl='',entries=[],making=false;
+function settings(){
+ const [w,h,cols,rows]=formats[$('size').selectedIndex];
+ const W=w===130?297:210,H=507-W,limit=+$('slots').value;
+ const picks=entries.filter(e=>e.check.checked);
+ const cards=picks.flatMap(e=>Array(+$('copies').value).fill(e));
+ const nx=Math.min(cols,limit),ny=Math.ceil(limit/nx);
+ const gap=2,x0=(W-nx*w-(nx-1)*gap)/2,y0=(H-ny*h-(ny-1)*gap)/2;
+ const pos=i=>[x0+i%nx*(w+gap),y0+Math.floor(i/nx)*(h+gap)];
+ return {W,H,w,h,limit,cards,picks,pos,pages:Math.ceil(cards.length/limit),cut:$('cut').checked};
+}
+function options(id,n,unit,chosen){
+ const el=$(id);el.replaceChildren();
+ for(let i=1;i<=n;i++)el.add(new Option(i+unit,i,false,i===chosen));
+}
+function sizeChange(){
+ const [,,cols,rows]=formats[$('size').selectedIndex];
+ options('slots',cols*rows,'枚',cols*rows);
+}
+function discardPDF(){
+ if(pdfUrl)URL.revokeObjectURL(pdfUrl);
+ pdfUrl='';
+ for(const id of ['pdfLink','pdfSave']){$(id).hidden=true;$(id).removeAttribute('href')}
+ $('make').hidden=false;
+}
+function preview(reset=true){
+ if(reset){pageIndex=0;discardPDF()}
+ const {W,H,w,h,limit,cards,picks,pos,pages,cut}=settings();
+ const paper=$('paper');paper.replaceChildren();paper.style.aspectRatio=W+'/'+H;
+ paper.style.maxWidth=W<H?'220px':'320px';paper.classList.toggle('lines',cut);
+ cards.slice(pageIndex*limit,(pageIndex+1)*limit).forEach((entry,i)=>{
+  const cell=document.createElement('div'),[x,y]=pos(i);
+  Object.assign(cell.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
+  cell.textContent=entry.name;paper.append(cell)
+ });
+ $('prev').disabled=!pageIndex;$('next').disabled=pageIndex+1>=pages;
+ $('pageNo').textContent=(pages?pageIndex+1:0)+' / '+pages;
+ $('total').textContent=picks.length+'件選択　合計'+cards.length+'枚　A4'+(W<H?'縦':'横')+' '+pages+'ページ';
+ $('make').disabled=!cards.length;
+}
+options('copies',10,'枚',1);sizeChange();
+$('size').onchange=()=>{sizeChange();preview()};
+for(const id of ['slots','copies','cut','people'])$(id).onchange=()=>preview();
+$('prev').onclick=()=>{pageIndex--;preview(false)};
+$('next').onclick=()=>{pageIndex++;preview(false)};
+$('all').onclick=()=>{entries.forEach(e=>e.check.checked=!!e.row);preview()};
+$('none').onclick=()=>{entries.forEach(e=>e.check.checked=false);preview()};
+$('closePrint').onclick=()=>$('batch').close();
+$('batch').oncancel=e=>{if(making)e.preventDefault()};
+$('batch').onclose=()=>{entries=[];$('people').replaceChildren();$('paper').replaceChildren()};
+$('printOpen').onclick=async()=>{
+ if(busy||working)return;
+ const dialog=$('batch');dialog.showModal();dialog.scrollTop=0;
+ entries=[];$('people').replaceChildren();
+ function add(name,tag,row,fromPrototype=false){
+  const label=document.createElement('label'),check=document.createElement('input');
+  check.type='checkbox';check.checked=!row;
+  label.className='tick';label.append(check,document.createTextNode(name+'　'+tag));
+  $('people').append(label);entries.push({name,check,row,fromPrototype});
+ }
+ add($('nameText').value.trim()||'名前未入力','編集中');preview();
+ const token=entries;
+ for(const fromPrototype of [false,true]){
+  try{
+   const rows=await draft('list',null,null,fromPrototype);
+   if(token!==entries)return;
+   for(const row of rows)add(row.name,(fromPrototype?'試作版':'通常版')+'・'+row.count+'/9段',row,fromPrototype);
+  }catch{if(token===entries)$('people').append('保存一覧を取得できませんでした。')}
+ }
+ if(token===entries)$('all').disabled=entries.length<2;
+};
+async function cardJPEG(entry){
+ const canvas=document.createElement('canvas');canvas.width=2160;canvas.height=1360;
+ const c=canvas.getContext('2d');
+ if(!entry.row)c.drawImage(card,0,0);
+ else{
+  const d=await draft('get',entry.row.key,null,entry.fromPrototype);
+  if(!d)throw Error('保存一覧を開き直してください。');
+  if(d.image&&!d.mask)throw Error(entry.name+'さんの写真は切り抜きが未完了です。');
+  const portrait=document.createElement('canvas');
+  if(d.image){
+   const src=document.createElement('canvas');
+   drawFit(await readImage(d.image),src,MAX_OUTPUT);
+   compositeBlue(portrait,src,d.mask,blue);
+   src.width=1;
+  }
+  renderCard(c,{...defaults,...d.fields},d.dx||0,d.dy||0,portrait,!!d.image);
+  portrait.width=1;
+ }
+ const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.96));
+ canvas.width=1;
+ if(!jpeg)throw Error('画像を作成できませんでした。');
+ return jpeg;
+}
+
+async function createPDF(){
+ const {W,H,w,h,limit,cards,picks,pos,pages,cut}=settings();
+ const parts=[],offsets=[0],ids=new Map();
+ let length=0;
+ function write(value){parts.push(value);length+=typeof value==='string'?value.length:value.size}
+ function object(id,...values){
+  offsets[id]=length;write(id+' 0 obj\n');values.forEach(write);write('\nendobj\n');
+ }
+ const pt=mm=>(mm*72/25.4).toFixed(4);
+ write('%PDF-1.4\n');
+ object(1,'<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>');
+ const start=3+picks.length;
+ object(2,'<< /Type /Pages /Count '+pages+' /Kids ['+Array.from({length:pages},(_,i)=>(start+2*i)+' 0 R').join(' ')+'] >>');
+ for(const [i,entry] of picks.entries()){
+  $('total').textContent='画像を準備中　'+(i+1)+' / '+picks.length;
+  const jpeg=await cardJPEG(entry);
+  ids.set(entry,3+i);
+  object(3+i,'<< /Type /XObject /Subtype /Image /Width 2160 /Height 1360 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream\n',jpeg,'\nendstream');
+ }
+ for(let p=0;p<pages;p++){
+  const id=start+p*2,refs=new Set();
+  let stream='';
+  cards.slice(p*limit,(p+1)*limit).forEach((entry,i)=>{
+   const ref=ids.get(entry),[x,y]=pos(i);
+   refs.add('/I'+ref+' '+ref+' 0 R');
+   const left=pt(x),bottom=pt(H-y-h);
+   stream+='q '+pt(w)+' 0 0 '+pt(h)+' '+left+' '+bottom+' cm /I'+ref+' Do Q\n';
+   if(cut)stream+='q 0.52 G 0.35 w [3 2] 0 d '+left+' '+bottom+' '+pt(w)+' '+pt(h)+' re S Q\n';
+  });
+  object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pt(W)+' '+pt(H)+'] /Resources << /XObject << '+[...refs].join(' ')+' >> >> /Contents '+(id+1)+' 0 R >>');
+  object(id+1,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+ }
+ const at=length;
+ write('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(const n of offsets.slice(1))write(String(n).padStart(10,'0')+' 00000 n \n');
+ write('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+at+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+$('make').onclick=async()=>{
+ if(!settings().cards.length||making)return;
+ making=true;$('batch').inert=true;
+ try{
+  const file=await createPDF();
+  pdfUrl=URL.createObjectURL(file);
+  for(const id of ['pdfLink','pdfSave']){$(id).href=pdfUrl;$(id).hidden=false}
+  $('make').hidden=true;preview(false);
+ }catch(err){$('total').textContent=err.message||'PDFを作成できませんでした。'}
+ finally{making=false;$('batch').inert=false}
+};
 </script></html>
