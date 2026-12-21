@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#EAF6FC">
+
+<title>くり上がり繰り下がりコンプリートパック | mocataro</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 14px 40px;
+  background: #EAF6FC;
+  color: #34505F;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    "Yu Gothic",
+    "Meiryo",
+    sans-serif;
+}
+
+.container {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  padding: 28px 15px;
+  margin-bottom: 28px;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+header h1 {
+  font-size: 23px;
+  margin: 10px 0 6px;
+  text-wrap: balance;
+}
+
+header p {
+  font-size: 13px;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.section-title {
+  font-size: 19px;
+  margin: 0 0 15px;
+  font-weight: 700;
+}
+
+.paper-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.paper-item {
+  background: #FFFFFF;
+  border: 1px solid #9CCFE8;
+  border-radius: 14px;
+  padding: 17px 8px;
+  text-align: center;
+  box-shadow: 0 3px 7px rgba(52, 80, 95, 0.06);
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/* パステルカラー（少し濃いめ） */
+
+.paper-item:nth-child(1) {
+  background: #FADADA;
+  border-color: #E9B2B2;
+}
+
+.paper-item:nth-child(2) {
+  background: #FBE5C9;
+  border-color: #EBC99F;
+}
+
+.paper-item:nth-child(3) {
+  background: #F9F0C3;
+  border-color: #E6D994;
+}
+
+.paper-item:nth-child(4) {
+  background: #DDEED2;
+  border-color: #BBD9AA;
+}
+
+.paper-item:nth-child(5) {
+  background: #D4EEE7;
+  border-color: #A9D8CB;
+}
+
+.paper-item:nth-child(6) {
+  background: #D8E9FA;
+  border-color: #B0CDEC;
+}
+
+.paper-item:nth-child(7) {
+  background: #E2DDF8;
+  border-color: #C4B9E8;
+}
+
+.paper-item:nth-child(8) {
+  background: #F0DDF2;
+  border-color: #DDBCE1;
+}
+
+.paper-item:nth-child(9) {
+  background: #F3D9E3;
+  border-color: #E3B8C9;
+}
+
+/* タイトル文字の自動調整 */
+
+.paper-name {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ボタン文字の自動調整 */
+
+.download-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 4px;
+  border-radius: 9px;
+  background: #DDF1FC;
+  color: #34505F;
+  text-decoration: none;
+  font-size: clamp(6px, 11cqw, 11px);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.download-button:active {
+  background: #BDE2F5;
+}
+
+.download-icon {
+  font-size: clamp(8px, 14cqw, 17px);
+  flex-shrink: 0;
+}
+
+.download-button + .download-button {
+  margin-top: 8px;
+}
+
+/* Instagram */
+
+.instagram {
+  text-align: center;
+  margin-top: 40px;
+  padding: 25px 10px 10px;
+  border-top: 1px solid #9CCFE8;
+}
+
+.instagram p {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.instagram a {
+  display: inline-block;
+}
+
+.instagram img {
+  width: 105px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+footer {
+  text-align: center;
+  margin-top: 25px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+@media (max-width: 380px) {
+  .paper-list {
+    gap: 8px;
+  }
+
+  .paper-item {
+    padding: 14px 5px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo">mocataro</div>
+    <h1>くり上がり繰り下がりコンプリートパック</h1>
+  </header>
+
+  <main>
+
+    <h2 class="section-title">📚 学習プリント</h2>
+
+    <div class="paper-list">
+
+      <div class="paper-item">
+        <div class="paper-name">花丸弁当</div>
+        <a class="download-button" href="../../print/obento-2.png" download="obento-2.png" aria-label="花丸弁当 プリント①をダウンロード">
+          <span class="download-icon" aria-hidden="true">⬇️</span>
+          プリント①
+        </a>
+        <a class="download-button" href="../../print/obento-1.png" download="obento-1.png" aria-label="花丸弁当 プリント②をダウンロード">
+          <span class="download-icon" aria-hidden="true">⬇️</span>
+          プリント②
+        </a>
+      </div>
+
+      <div class="paper-item">
+        <div class="paper-name">計算ぬり絵</div>
+        <a class="download-button" href="../../print/nurie-dragon.png" download="nurie-dragon.png" aria-label="計算ぬり絵 ドラゴンをダウンロード">
+          <span class="download-icon" aria-hidden="true">⬇️</span>
+          ドラゴン
+        </a>
+        <a class="download-button" href="../../print/nurie-cat.png" download="nurie-cat.png" aria-label="計算ぬり絵 ねこをダウンロード">
+          <span class="download-icon" aria-hidden="true">⬇️</span>
+          ねこ
+        </a>
+      </div>
+
+      <div class="paper-item">
+        <div class="paper-name">計算パズル</div>
+        <a class="download-button" href="../../print/keisan-piece.png" download="keisan-piece.png" aria-label="計算パズル ピースをダウンロード">
+          <span class="download-icon" aria-hidden="true">⬇️</span>
+          ピース
+        </a>
+        <a class="download-button" href="../../print/keisan-sheet.png" download="keisan-sheet.png" aria-label="計算パズル 問題シートをダウンロード">
+          <span class="download-icon" aria-hidden="true">⬇️</span>
+          問題シート
+        </a>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Instagramリンク -->
+
+  <div class="instagram">
+
+    <p>📱 mocataroのInstagramはこちら↓↓</p>
+
+    <a
+      href="https://www.instagram.com/mocataro_asobo/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img
+        src="../../images/Taphere.PNG"
+        alt="TAP HERE"
+      >
+    </a>
+
+  </div>
+
+  <footer>
+    © mocataro
+  </footer>
+
+</div>
+
+<script>
+
+/* 箱の横幅に合わせてタイトル文字を自動縮小 */
+
+function adjustPaperNames() {
+  document.querySelectorAll(".paper-name").forEach(el => {
+
+    let size = 17;
+
+    el.style.fontSize = size + "px";
+
+    while (el.scrollWidth > el.clientWidth && size > 1) {
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+    }
+
+  });
+}
+
+window.addEventListener("load", adjustPaperNames);
+window.addEventListener("resize", adjustPaperNames);
+
+if (document.fonts) {
+  document.fonts.ready.then(adjustPaperNames);
+}
+
+adjustPaperNames();
+
+</script>
+
+</body>
+</html>
