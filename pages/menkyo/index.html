@@ -10,7 +10,7 @@
 #batch{width:min(94vw,830px);max-height:92dvh;border:none;border-radius:20px;padding:20px;color:#183653;overscroll-behavior:contain}#batch::backdrop{background:#112d49a8}body:has(dialog[open]){overflow:hidden}#batch h2{margin:0}#closePrint{margin-left:auto;flex:none}#batch select{display:block;width:100%;font-size:16px;padding:10px 5px;margin-top:5px;border:1px solid #bfd1e2;border-radius:10px;color:#183653;background:white}#batch .row label{flex:1}#batch .tick{display:flex;align-items:center;gap:9px;padding:7px 0;margin:3px 0;overflow-wrap:anywhere}#batch input{width:20px;height:20px;flex:none;margin:0;accent-color:#185b97}#batch h3{margin:12px 0 2px}#batch button{font-size:14px}#people{max-height:220px;overflow:auto}#people label{border-bottom:1px solid #edf2f7}#batch .row{margin:8px 0}#paperWrap{background:#e7eef5;padding:15px;border-radius:12px}#paper{position:relative;background:white;box-shadow:0 2px 10px #153c5c25;margin:auto}#paper div{position:absolute;background:#f1f7fc;display:grid;place-items:center;text-align:center;font-size:11px;overflow:hidden;overflow-wrap:anywhere;color:#184a83}#paper.lines div{outline:1px dashed #92a4b4}#make,#pdfSave{width:100%;padding:12px;text-align:center}#pdfSave:not([hidden]){display:block;font-weight:bold;color:#185b97}#pdfSave{background:#e4f1ff;border-radius:10px}#batch .layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}#printOpen{width:100%}#batch p{margin:9px 0}@media(max-width:680px){#batch .layout{display:block}#batch{padding:14px}#paperWrap{margin-top:12px}#people{max-height:162px}}#batch #size{padding-inline:2px;font-size:clamp(13px,4vw,16px)}</style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
 <main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
-<button id="printOpen" class="primary">A4 まとめて印刷</button><p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
+<p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
 <div><section><h2>顔写真</h2><input hidden type=file accept="image/*" id="cameraInput" capture="user"><input hidden type=file accept="image/*" id="photoInput">
 <div class="row"><button id="photoBtn" class="primary">写真を選ぶ</button><button id="cameraBtn">カメラで撮る</button></div>
 <div id="status" role="status">人物を自動で切り抜き、背景を水色にします。</div><button id="retryBtn" hidden>もう一度切り抜く</button>
@@ -22,7 +22,7 @@
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
 <section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。</small>
 <div class="row" style="margin-top:12px"><button class="primary" id="keep">一時保存</button><button id="fresh">新規作成</button><button id="listBtn" aria-expanded="false" aria-controls="saved">保存一覧</button></div>
-<div id="choices" hidden><div class="row"><button id="overwrite">上書き保存</button><button id="copy">別の免許証として保存</button></div></div><div id="saved" hidden></div><div id="note" role="status" class="status"></div></section>
+<div id="choices" hidden><div class="row"><button id="overwrite">上書き保存</button><button id="copy">別の免許証として保存</button></div></div><div id="saved" hidden></div><div id="note" role="status" class="status"></div><button id="printOpen" class="primary">A4 まとめて印刷</button></section>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
 <footer style="text-align:center;padding:18px 0 30px;border-top:1px solid #d5e1ed">
 <p>📱 mocataroのInstagramはこちら↓↓</p>
@@ -374,10 +374,9 @@ const panel=document.querySelector('main'),note=$('note');
 const values=()=>Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
 const defaults=values();
 let active=null,working=true,dirty=false;
-function draft(action,key,data,fromPrototype=false){
- if(fromPrototype&&!['get','list'].includes(action))throw Error('読み取り専用');
+function draft(action,key,data){
  return new Promise((resolve,reject)=>{
-  const open=indexedDB.open(fromPrototype?'mocataro-menkyo-print-test':'mocataro-menkyo',1);
+  const open=indexedDB.open('mocataro-menkyo',1);
   open.onupgradeneeded=()=>open.result.createObjectStore('cards');
   open.onerror=()=>reject(open.error);
   open.onsuccess=()=>{
@@ -549,21 +548,19 @@ $('printOpen').onclick=async()=>{
  if(busy||working)return;
  const dialog=$('batch');dialog.showModal();dialog.scrollTop=0;
  entries=[];$('people').replaceChildren();
- function add(name,tag,row,fromPrototype=false){
+ function add(name,tag,row){
   const label=document.createElement('label'),check=document.createElement('input');
   check.type='checkbox';check.checked=!row;
   label.className='tick';label.append(check,document.createTextNode(name+'　'+tag));
-  $('people').append(label);entries.push({name,check,row,fromPrototype});
+  $('people').append(label);entries.push({name,check,row});
  }
  add($('nameText').value.trim()||'名前未入力','編集中');preview();
  const token=entries;
- for(const fromPrototype of [false,true]){
-  try{
-   const rows=await draft('list',null,null,fromPrototype);
-   if(token!==entries)return;
-   for(const row of rows)add(row.name,(fromPrototype?'試作版':'通常版')+'・'+row.count+'/9段',row,fromPrototype);
-  }catch{if(token===entries)$('people').append('保存一覧を取得できませんでした。')}
- }
+ try{
+  const rows=await draft('list');
+  if(token!==entries)return;
+  for(const row of rows)add(row.name,row.count+'/9段',row);
+ }catch{if(token===entries)$('people').append('保存一覧を取得できませんでした。')}
  if(token===entries)$('all').disabled=entries.length<2;
 };
 async function cardJPEG(entry){
@@ -571,7 +568,7 @@ async function cardJPEG(entry){
  const c=canvas.getContext('2d');
  if(!entry.row)c.drawImage(card,0,0);
  else{
-  const d=await draft('get',entry.row.key,null,entry.fromPrototype);
+  const d=await draft('get',entry.row.key);
   if(!d)throw Error('保存一覧を開き直してください。');
   if(d.image&&!d.mask)throw Error(entry.name+'さんの写真は切り抜きが未完了です。');
   const portrait=document.createElement('canvas');
