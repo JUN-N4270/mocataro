@@ -7,7 +7,7 @@
 #days{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
 @media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
 #adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}#card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#keep,#fresh,#listBtn{padding:11px 2px;font-size:14px}#choices .row{margin-top:12px}#saved article{border-top:1px solid #d4e0ed;padding:12px 0;overflow-wrap:anywhere}#saved small{display:block;margin:4px 0 8px}#saved button,#choices button{font-size:14px}#saved button:last-child{color:#a43535;flex:.55}
-#batch{width:min(94vw,830px);max-height:92dvh;border:none;border-radius:20px;padding:20px;color:#183653;overscroll-behavior:contain}#batch::backdrop{background:#112d49a8}body:has(dialog[open]){overflow:hidden}#batch h2{margin:0}#closePrint{margin-left:auto;flex:none}#batch select{display:block;width:100%;font-size:16px;padding:10px 5px;margin-top:5px;border:1px solid #bfd1e2;border-radius:10px;color:#183653;background:white}#batch .row label{flex:1}#batch .tick{display:flex;align-items:center;gap:9px;padding:7px 0;margin:3px 0;overflow-wrap:anywhere}#batch input{width:20px;height:20px;flex:none;margin:0;accent-color:#185b97}#batch h3{margin:12px 0 2px}#batch button{font-size:14px}#people{max-height:220px;overflow:auto}#people label{border-bottom:1px solid #edf2f7}#batch .row{margin:8px 0}#paperWrap{background:#e7eef5;padding:15px;border-radius:12px}#paper{position:relative;background:white;box-shadow:0 2px 10px #153c5c25;margin:auto}#paper div{position:absolute;background:#f1f7fc;display:grid;place-items:center;text-align:center;font-size:11px;overflow:hidden;overflow-wrap:anywhere;color:#184a83}#paper.lines div{outline:1px dashed #92a4b4}#make,#pdfSave{width:100%;padding:12px;text-align:center}#pdfSave:not([hidden]){display:block;font-weight:bold;color:#185b97}#pdfSave{background:#e4f1ff;border-radius:10px}#batch .layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}#printOpen{display:block;width:100%;margin-bottom:16px}#batch p{margin:9px 0}@media(max-width:680px){#batch .layout{display:block}#batch{padding:14px}#paperWrap{margin-top:12px}#people{max-height:162px}}#batch #size{padding-inline:2px;font-size:clamp(13px,4vw,16px)}.inlineHead{display:flex;align-items:baseline;gap:8px;white-space:nowrap;margin-bottom:10px;container-type:inline-size}.inlineHead h2{margin:0;font-size:min(18px,5.2cqi)}.inlineHead small{font-size:min(13px,3.75cqi);letter-spacing:0}</style>
+#batch{width:min(94vw,830px);max-height:92dvh;border:none;border-radius:20px;padding:20px;color:#183653;overscroll-behavior:contain}#batch::backdrop{background:#112d49a8}body:has(dialog[open]){overflow:hidden}#batch h2{margin:0}#closePrint{margin-left:auto;flex:none}#batch select{display:block;width:100%;font-size:16px;padding:10px 5px;margin-top:5px;border:1px solid #bfd1e2;border-radius:10px;color:#183653;background:white}#batch .row label{flex:1}#batch .tick{display:flex;align-items:center;gap:9px;padding:7px 0;margin:3px 0;overflow-wrap:anywhere}#batch input{width:20px;height:20px;flex:none;margin:0;accent-color:#185b97}#batch h3{margin:12px 0 2px}#batch button{font-size:14px}#people{max-height:220px;overflow:auto}#people label{border-bottom:1px solid #edf2f7}#batch .row{margin:8px 0}#paperWrap{background:#e7eef5;padding:15px;border-radius:12px}#paper{position:relative;background:white;box-shadow:0 2px 10px #153c5c25;margin:auto}#paper div{position:absolute;background:#f1f7fc;display:grid;place-items:center;text-align:center;font-size:11px;overflow:hidden;overflow-wrap:anywhere;color:#184a83}#paper.lines div{outline:1px dashed #92a4b4}#make,#pngSave{width:100%;padding:12px;text-align:center}#pngSave:not([hidden]){display:block;font-weight:bold;color:#185b97}#pngSave{background:#e4f1ff;border-radius:10px}#batch .layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}#printOpen{display:block;width:100%;margin-bottom:16px}#batch p{margin:9px 0}@media(max-width:680px){#batch .layout{display:block}#batch{padding:14px}#paperWrap{margin-top:12px}#people{max-height:162px}}#batch #size{padding-inline:2px;font-size:clamp(13px,4vw,16px)}.inlineHead{display:flex;align-items:baseline;gap:8px;white-space:nowrap;margin-bottom:10px;container-type:inline-size}.inlineHead h2{margin:0;font-size:min(18px,5.2cqi)}.inlineHead small{font-size:min(13px,3.75cqi);letter-spacing:0}</style>
 <header><b>mocataro</b><h1>ごほうび免許証</h1></header>
 <main><aside><div id="stage"><canvas id="card" width="2160" height="1360" aria-label="ごほうび免許証のプレビュー"></canvas><div id="move" tabindex="0" role="group" aria-label="写真の移動。ドラッグまたは矢印キーで操作"></div></div>
 <p>写真と入力した内容は、この端末のブラウザ内で処理します。</p></aside>
@@ -32,20 +32,20 @@
 </a></footer><dialog id="batch" aria-labelledby="heading">
 <div class="row"><h2 id="heading">印刷・保存</h2><button id="closePrint" aria-label="閉じる">✕</button></div>
 <div class="layout"><div>
-<label>カードサイズ<select id="size">
+<label>保存レイアウト<select id="layout"><option>A4に並べる</option><option>免許証単体（余白なし）</option></select></label><div id="a4Options"><label>カードサイズ<select id="size">
 <option>免許証 85.6×54mm（実寸）</option><option>大きめ 90×57mm（A7より小）</option><option>特大 130×82mm（A6より小）</option><option>ジャンボ 180×113mm（A5より小）</option></select></label>
 <div class="row"><label>A4 1枚あたり<select id="slots"></select></label></div>
 <label class="tick"><input type="checkbox" id="cut" checked>切り取り線を付ける</label>
-<h3>印刷する免許証</h3>
+</div><h3>保存する免許証</h3>
 <small>編集中のカードは写真なしでも試せます。保存分は下から選べます。</small>
 <div class="row"><button id="all">保存分を全選択</button><button id="none">選択解除</button></div>
 <div id="people"></div></div>
 <div><div id="paperWrap"><div id="paper"></div></div>
 <div class="row" id="nav"><button id="prev">前へ</button><b id="pageNo"></b><button id="next">次へ</button></div>
 <p id="total" role="status"></p>
-<button class="primary" id="make">印刷用PDFを作る</button>
-<a hidden id="pdfSave" download="mocataro-A4.pdf">PDFを保存</a>
-<p>印刷設定は「A4・実際のサイズ（100%）」を選んでください。</p></div></div></dialog>
+<button class="primary" id="make">PNGを作成</button>
+<a hidden id="pngSave" download="mocataro-A4.png">PNGを保存</a>
+<p id="printTip">印刷設定は「A4・実際のサイズ（100%）」を選んでください。</p></div></div></dialog>
 <script>
 const $ = id => document.getElementById(id);
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
@@ -495,8 +495,12 @@ manage('start');
 
 // A4 layouts in millimetres
 const formats=[[85.6,54,2,5],[90,57,2,4],[130,82,2,2],[180,113,1,2]];
-let pageIndex=0,pdfUrl='',entries=[],making=false;
+let pageIndex=0,pngUrl='',entries=[],making=false;
 function settings(){
+ if($('layout').selectedIndex===1){
+  const cards=entries.filter(e=>e.check.checked);
+  return {W:108,H:68,w:108,h:68,limit:1,cards,picks:cards,pos:()=>[0,0],pages:cards.length,cut:false};
+ }
  const [w,h,cols,rows]=formats[$('size').selectedIndex];
  const W=w===130?297:210,H=507-W,limit=+$('slots').value;
  const picks=entries.filter(e=>e.check.checked);
@@ -514,14 +518,17 @@ function sizeChange(){
  const [,,cols,rows]=formats[$('size').selectedIndex];
  options('slots',cols*rows,'枚',cols*rows);
 }
-function discardPDF(){
- if(pdfUrl)URL.revokeObjectURL(pdfUrl);
- pdfUrl='';
- $('pdfSave').hidden=true;$('pdfSave').removeAttribute('href');
+function discardPNG(){
+ if(pngUrl)URL.revokeObjectURL(pngUrl);
+ pngUrl='';
+ $('pngSave').hidden=true;$('pngSave').removeAttribute('href');
  $('make').hidden=false;
 }
 function preview(reset=true){
- if(reset){pageIndex=0;discardPDF()}
+ if(reset)pageIndex=0;
+ discardPNG();
+ const single=$('layout').selectedIndex===1;
+ $('a4Options').hidden=single;$('printTip').hidden=single;
  const {W,H,w,h,limit,cards,picks,pos,pages,cut}=settings();
  const paper=$('paper');paper.replaceChildren();paper.style.aspectRatio=W+'/'+H;
  paper.style.maxWidth=W<H?'220px':'320px';paper.classList.toggle('lines',cut);
@@ -532,19 +539,19 @@ function preview(reset=true){
  });
  $('prev').disabled=!pageIndex;$('next').disabled=pageIndex+1>=pages;
  $('pageNo').textContent=(pages?pageIndex+1:0)+' / '+pages;
- $('total').textContent=cards.length+'枚選択　A4'+(W<H?'縦':'横')+' '+pages+'ページ';
- $('make').disabled=!cards.length;
+ $('total').textContent=single?cards.length+'枚選択　1枚ずつ保存':cards.length+'枚選択　A4'+(W<H?'縦':'横')+' '+pages+'ページ';
+ $('make').textContent=pages>1?'このページのPNGを作成':'PNGを作成';$('make').disabled=!cards.length;
 }
 sizeChange();
 $('size').onchange=()=>{sizeChange();preview()};
-for(const id of ['slots','cut','people'])$(id).onchange=()=>preview();
+for(const id of ['layout','slots','cut','people'])$(id).onchange=()=>preview();
 $('prev').onclick=()=>{pageIndex--;preview(false)};
 $('next').onclick=()=>{pageIndex++;preview(false)};
 $('all').onclick=()=>{entries.forEach(e=>e.check.checked=!!e.row);preview()};
 $('none').onclick=()=>{entries.forEach(e=>e.check.checked=false);preview()};
 $('closePrint').onclick=()=>$('batch').close();
 $('batch').oncancel=e=>{if(making)e.preventDefault()};
-$('batch').onclose=()=>{entries=[];$('people').replaceChildren();$('paper').replaceChildren()};
+$('batch').onclose=()=>{discardPNG();entries=[];$('people').replaceChildren();$('paper').replaceChildren()};
 $('printOpen').onclick=async()=>{
  if(busy||working)return;
  const dialog=$('batch');dialog.showModal();dialog.scrollTop=0;
@@ -564,7 +571,7 @@ $('printOpen').onclick=async()=>{
  }catch{if(token===entries)$('people').append('保存一覧を取得できませんでした。')}
  if(token===entries)$('all').disabled=entries.length<2;
 };
-async function cardJPEG(entry){
+async function cardCanvas(entry){
  const canvas=document.createElement('canvas');canvas.width=2160;canvas.height=1360;
  const c=canvas.getContext('2d');
  if(!entry.row)c.drawImage(card,0,0);
@@ -582,59 +589,64 @@ async function cardJPEG(entry){
   renderCard(c,cardFields(d.fields),d.dx||0,d.dy||0,portrait,!!d.image);
   portrait.width=1;
  }
- const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.96));
- canvas.width=1;
- if(!jpeg)throw Error('画像を作成できませんでした。');
- return jpeg;
+ return canvas;
 }
-
-async function createPDF(){
- const {W,H,w,h,limit,cards,picks,pos,pages,cut}=settings();
- const parts=[],offsets=[0],ids=new Map();
- let length=0;
- function write(value){parts.push(value);length+=typeof value==='string'?value.length:value.size}
- function object(id,...values){
-  offsets[id]=length;write(id+' 0 obj\n');values.forEach(write);write('\nendobj\n');
+// PNG pHYs chunk: encode 300 dpi for A4, replacing browser metadata.
+async function printDensity(blob){
+ const bytes=new Uint8Array(await blob.arrayBuffer()),view=new DataView(bytes.buffer);
+ const chunk=new Uint8Array(21),v=new DataView(chunk.buffer);
+ v.setUint32(0,9);chunk.set([112,72,89,115],4);
+ v.setUint32(8,11811);v.setUint32(12,11811);chunk[16]=1;
+ let crc=0xffffffff;
+ for(const b of chunk.subarray(4,17)){
+  crc^=b;
+  for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
  }
- const pt=mm=>(mm*72/25.4).toFixed(4);
- write('%PDF-1.4\n');
- object(1,'<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>');
- const start=3+picks.length;
- object(2,'<< /Type /Pages /Count '+pages+' /Kids ['+Array.from({length:pages},(_,i)=>(start+2*i)+' 0 R').join(' ')+'] >>');
- for(const [i,entry] of picks.entries()){
-  $('total').textContent='画像を準備中　'+(i+1)+' / '+picks.length;
-  const jpeg=await cardJPEG(entry);
-  ids.set(entry,3+i);
-  object(3+i,'<< /Type /XObject /Subtype /Image /Width 2160 /Height 1360 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream\n',jpeg,'\nendstream');
+ v.setUint32(17,~crc);
+ const parts=[blob.slice(0,33),chunk];
+ for(let i=33;i<bytes.length;){
+  const end=i+12+view.getUint32(i);
+  if(view.getUint32(i+4)!==0x70485973)parts.push(blob.slice(i,end));
+  i=end;
  }
- for(let p=0;p<pages;p++){
-  const id=start+p*2,refs=new Set();
-  let stream='';
-  cards.slice(p*limit,(p+1)*limit).forEach((entry,i)=>{
-   const ref=ids.get(entry),[x,y]=pos(i);
-   refs.add('/I'+ref+' '+ref+' 0 R');
-   const left=pt(x),bottom=pt(H-y-h);
-   stream+='q '+pt(w)+' 0 0 '+pt(h)+' '+left+' '+bottom+' cm /I'+ref+' Do Q\n';
-   if(cut)stream+='q 0.52 G 0.35 w [3 2] 0 d '+left+' '+bottom+' '+pt(w)+' '+pt(h)+' re S Q\n';
-  });
-  object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pt(W)+' '+pt(H)+'] /Resources << /XObject << '+[...refs].join(' ')+' >> >> /Contents '+(id+1)+' 0 R >>');
-  object(id+1,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
- }
- const at=length;
- write('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
- for(const n of offsets.slice(1))write(String(n).padStart(10,'0')+' 00000 n \n');
- write('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+at+'\n%%EOF\n');
- return new Blob(parts,{type:'application/pdf'});
+ return new Blob(parts,{type:'image/png'});
+}
+async function makePNG(){
+ const {W,H,w,h,limit,cards,pos,cut}=settings();
+ const group=cards.slice(pageIndex*limit,(pageIndex+1)*limit);
+ const single=$('layout').selectedIndex===1;
+ const out=document.createElement('canvas');
+ try{
+  out.width=single?2160:Math.round(W*300/25.4);
+  out.height=single?1360:Math.round(H*300/25.4);
+  const c=out.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);
+  c.imageSmoothingQuality='high';
+  const sx=out.width/W,sy=out.height/H;
+  for(const [i,entry] of group.entries()){
+   const image=await cardCanvas(entry);
+   const [x,y]=pos(i);
+   const rect=[x*sx,y*sy,w*sx,h*sy].map(Math.round);
+   c.drawImage(image,...rect);image.width=image.height=1;
+   if(cut){c.setLineDash([12,8]);c.strokeStyle='#888';c.lineWidth=1.5;c.strokeRect(...rect)}
+  }
+  const file=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
+  if(!file)throw Error('画像を作れませんでした。');
+  return single?file:await printDensity(file);
+ }finally{out.width=out.height=1}
 }
 $('make').onclick=async()=>{
- if(!settings().cards.length||making)return;
+ if(making||!settings().cards.length)return;
  making=true;$('batch').inert=true;
+ const btn=$('make'),link=$('pngSave');
+ btn.textContent='PNGを作成中…';
  try{
-  const file=await createPDF();
-  pdfUrl=URL.createObjectURL(file);
-  $('pdfSave').href=pdfUrl;$('pdfSave').hidden=false;
-  $('make').hidden=true;preview(false);
- }catch(err){$('total').textContent=err.message||'PDFを作成できませんでした。'}
+  const file=await makePNG();
+  pngUrl=URL.createObjectURL(file);
+  link.href=pngUrl;
+  link.download='mocataro-'+($('layout').selectedIndex?'card':'A4')+'-'+(pageIndex+1)+'.png';
+  link.hidden=false;btn.hidden=true;
+ }catch(err){$('total').textContent=err.message;btn.textContent='もう一度作成'}
  finally{making=false;$('batch').inert=false}
 };
 </script></html>
