@@ -17,7 +17,7 @@
 <details id="adjust"><summary>調整</summary><label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
 <button id="reset">位置とサイズを戻す</button>
 </details></section>
-<section><h2>取得免許</h2><small>1〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームでも作れます。</small>
+<section><h2>取得免許</h2><small>0〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームでも作れます。</small>
 <label>学校名（右上）<input id="badge" value="◯◯小" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>クラス<input id="classText" value="◯年◯組" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
 <section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。</small>
@@ -254,7 +254,7 @@ function renderCard(c,fields,dx,dy,after,hasResult){
  }
  const count=Array.from({length:9},(_,i)=>fields['dan'+(i+1)]).filter(Boolean).length;
  const [grade,bg,fg]=count===9?['ゴールド免許','#f8d77a','#604008']:
- count>=1&&count<=3?['グリーン免許','#18784c','#fff']:['ブルー免許','#1963ae','#fff'];
+ count<=3?['グリーン免許','#18784c','#fff']:['ブルー免許','#1963ae','#fff'];
  box(44,309,657,53,bg);label(count===9?'⭐️かけ算マスター⭐️':'★　'+grade+'　・　'+count+' / 9 段 取得　★',372,336,count===9?35:29,620,fg,'center');
  const x=728,y=135,w=308,h=394;
  c.save();box(x,y,w,h,blue);c.beginPath();c.rect(x,y,w,h);c.clip();
