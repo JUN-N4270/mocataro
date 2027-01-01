@@ -33,7 +33,7 @@
 <div class="layout"><div>
 <label>カードサイズ<select id="size">
 <option>免許証 85.6×54mm（実寸）</option><option>大きめ 90×57mm（A7より小）</option><option>特大 130×82mm（A6より小）</option><option>ジャンボ 180×113mm（A5より小）</option></select></label>
-<div class="row"><label>A4 1枚あたり<select id="slots"></select></label><label>1人あたり<select id="copies"></select></label></div>
+<div class="row"><label>A4 1枚あたり<select id="slots"></select></label></div>
 <label class="tick"><input type="checkbox" id="cut" checked>切り取り線を付ける</label>
 <h3>印刷する免許証</h3>
 <small>編集中のカードは写真なしでも試せます。保存分は下から選べます。</small>
@@ -501,7 +501,7 @@ function settings(){
  const [w,h,cols,rows]=formats[$('size').selectedIndex];
  const W=w===130?297:210,H=507-W,limit=+$('slots').value;
  const picks=entries.filter(e=>e.check.checked);
- const cards=picks.flatMap(e=>Array(+$('copies').value).fill(e));
+ const cards=picks;
  const nx=Math.min(cols,limit),ny=Math.ceil(limit/nx);
  const gap=2,x0=(W-nx*w-(nx-1)*gap)/2,y0=(H-ny*h-(ny-1)*gap)/2;
  const pos=i=>[x0+i%nx*(w+gap),y0+Math.floor(i/nx)*(h+gap)];
@@ -533,12 +533,12 @@ function preview(reset=true){
  });
  $('prev').disabled=!pageIndex;$('next').disabled=pageIndex+1>=pages;
  $('pageNo').textContent=(pages?pageIndex+1:0)+' / '+pages;
- $('total').textContent=picks.length+'件選択　合計'+cards.length+'枚　A4'+(W<H?'縦':'横')+' '+pages+'ページ';
+ $('total').textContent=cards.length+'枚選択　A4'+(W<H?'縦':'横')+' '+pages+'ページ';
  $('make').disabled=!cards.length;
 }
-options('copies',10,'枚',1);sizeChange();
+sizeChange();
 $('size').onchange=()=>{sizeChange();preview()};
-for(const id of ['slots','copies','cut','people'])$(id).onchange=()=>preview();
+for(const id of ['slots','cut','people'])$(id).onchange=()=>preview();
 $('prev').onclick=()=>{pageIndex--;preview(false)};
 $('next').onclick=()=>{pageIndex++;preview(false)};
 $('all').onclick=()=>{entries.forEach(e=>e.check.checked=!!e.row);preview()};
