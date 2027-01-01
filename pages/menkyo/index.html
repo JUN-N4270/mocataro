@@ -4,7 +4,7 @@
 @media(max-width:800px){main{display:block}body{padding:0 12px 20px;max-width:620px}header{margin:12px 0 0}canvas{margin:0 auto 12px;width:min(100%,60vh)}aside{padding:10px 0}section{padding:16px}aside p{display:none}button{font-size:14px}}
 @media(max-height:480px){aside{position:static}}
 #stage{position:relative;margin:0 auto 15px;width:100%}#card{margin:0}#move{position:absolute;left:67.407%;top:19.853%;width:28.519%;height:57.941%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#move:active{cursor:grabbing}
-#days{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
+#days{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:7px}#days label{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c9d7e4;border-radius:9px;padding:9px 0;margin:0}#days input{width:19px;height:19px;margin:0;accent-color:#185b97}#days label:has(:checked){background:#e2effb;color:#185b97}
 @media(max-width:800px){#stage{width:min(100%,60vh)}#card{width:100%}}
 #adjust summary{list-style:none;text-align:center;border:1px solid #bfd1e2;border-radius:11px;color:#195d91;padding:10px;margin:10px 0 0}#adjust summary::-webkit-details-marker{display:none}#adjust summary:after{content:" ＋"}#adjust[open] summary:after{content:" －"}#adjust h3{font-size:15px;margin:18px 0 8px}#snapshot{position:absolute;inset:0;width:100%;height:100%;border-radius:4% / 6.35%;-webkit-touch-callout:default}#hint{display:block;text-align:center;margin:-6px 0 8px}#keep,#fresh,#listBtn{padding:11px 2px;font-size:14px}#choices .row{margin-top:12px}#saved article{border-top:1px solid #d4e0ed;padding:12px 0;overflow-wrap:anywhere}#saved small{display:block;margin:4px 0 8px}#saved button,#choices button{font-size:14px}#saved button:last-child{color:#a43535;flex:.55}
 #batch{width:min(94vw,830px);max-height:92dvh;border:none;border-radius:20px;padding:20px;color:#183653;overscroll-behavior:contain}#batch::backdrop{background:#112d49a8}body:has(dialog[open]){overflow:hidden}#batch h2{margin:0}#closePrint{margin-left:auto;flex:none}#batch select{display:block;width:100%;font-size:16px;padding:10px 5px;margin-top:5px;border:1px solid #bfd1e2;border-radius:10px;color:#183653;background:white}#batch .row label{flex:1}#batch .tick{display:flex;align-items:center;gap:9px;padding:7px 0;margin:3px 0;overflow-wrap:anywhere}#batch input{width:20px;height:20px;flex:none;margin:0;accent-color:#185b97}#batch h3{margin:12px 0 2px}#batch button{font-size:14px}#people{max-height:220px;overflow:auto}#people label{border-bottom:1px solid #edf2f7}#batch .row{margin:8px 0}#paperWrap{background:#e7eef5;padding:15px;border-radius:12px}#paper{position:relative;background:white;box-shadow:0 2px 10px #153c5c25;margin:auto}#paper div{position:absolute;background:#f1f7fc;display:grid;place-items:center;text-align:center;font-size:11px;overflow:hidden;overflow-wrap:anywhere;color:#184a83}#paper.lines div{outline:1px dashed #92a4b4}#make,#pdfLink,#pdfSave{width:100%;padding:12px;text-align:center}#pdfLink:not([hidden]),#pdfSave:not([hidden]){display:block;font-weight:bold;color:#185b97}#pdfLink{background:#e4f1ff;border-radius:10px}#batch .layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}#printOpen{margin-top:10px;width:100%;background:#e1edf9}#batch p{margin:9px 0}@media(max-width:680px){#batch .layout{display:block}#batch{padding:14px}#paperWrap{margin-top:12px}#people{max-height:162px}}#batch #size{padding-inline:2px;font-size:clamp(13px,4vw,16px)}</style>
@@ -17,8 +17,8 @@
 <details id="adjust"><summary>調整</summary><label>拡大・縮小<output id="v2"></output><input type=range id="r2" min="25" max="400" value="100"></label>
 <button id="reset">位置とサイズを戻す</button>
 </details></section>
-<section><h2>取得免許</h2><small>1〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームや架空の住所でも作れます。</small>
-<label>右上の表示<input id="badge" value="◯◯小　◯年◯組" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>生年月日<input id="birth" placeholder="例 2018/4/1（和暦で表示）" maxlength="22"></label><label>住所<input id="address" value="にじいろ町 １番地" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>公安委員会<textarea id="issuer" rows="3" maxlength="36">◯◯小算数委員会</textarea><small>長い名前は最大3行に折り返します。改行もできます。</small></label>
+<section><h2>取得免許</h2><small>1〜3個でグリーン、4〜8個でブルー、全9個でゴールド！</small><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><h2>免許証の内容</h2><small>ニックネームでも作れます。</small>
+<label>学校名（右上）<input id="badge" value="◯◯小" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>クラス<input id="classText" value="◯年◯組" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label><label>委員会名（右下）<textarea id="issuer" rows="3" maxlength="36">◯◯小算数委員会</textarea><small>学校名を変えると「学校名＋算数委員会」に更新されます。改行もできます。</small></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
 <section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。</small>
 <div class="row" style="margin-top:12px"><button class="primary" id="keep">一時保存</button><button id="fresh">新規作成</button><button id="listBtn" aria-expanded="false" aria-controls="saved">保存一覧</button></div>
@@ -227,15 +227,6 @@ function compositeBlue(target, source, mask, color) {
 }
 const card=$('card'),ctx=card.getContext('2d'),navy='#184a83',ink='#172939';
 $('date').value=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'});
-function birthLabel(value){
- const clean=value.normalize('NFKC').replace(/\s+/g,'').replace(/生$/,'');
- const match=clean.match(/^(\d{4})[年/.-](\d{1,2})[月/.-](\d{1,2})日?$/);
- if(!match)return clean;
- const [year,month,day]=match.slice(1).map(Number);
- const date=new Date(Date.UTC(year,month-1,day));
- if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return clean;
- return new Intl.DateTimeFormat('ja-JP-u-ca-japanese',{timeZone:'Asia/Tokyo',era:'long',year:'numeric',month:'long',day:'numeric'}).format(date).replace(/([和成治正])1年/,'$1元年');
-}
 function issuerRows(text){
  const lines=text.split('\n').map(line=>line.trim()).filter(Boolean);
  if(lines.length>2)return [lines[0],lines[1],lines.slice(2).join(' ')];
@@ -282,16 +273,14 @@ function renderCard(c,fields,dx,dy,after,hasResult){
  label('★',46,69,52,62,'#d79b28');label('かけ算免許証',115,69,54,639,navy);
  box(787,43,244,51,navy);label(val('badge'),909,69,30,213,'white','center');
  box(44,116,992,4,navy);
- for(const [y,key,id,h] of [[121,'氏　名','nameText',66],[187,'住　所','address',60],[247,'交　付','date',60],[364,'条　件','terms',111]]){
+ for(const [y,key,id,h] of [[121,'氏　名','nameText',66],[187,'クラス','classText',60],[247,'交　付','date',60],[364,'条　件','terms',111]]){
  box(44,y,132,h,'#e2eef9');label(key,110,y+h/2,30,115,navy,'center');box(44,y+h-2,657,2,navy);
  if(id==='terms'){
  const lines=val(id).split('\n').slice(0,4);
  if(val(id).split('\n').length>4)lines[3]=val(id).split('\n').slice(3).join(' ');
  lines.forEach((l,i)=>label(l,192,y+(i+.5)*h/lines.length,Math.min(31,105/lines.length),498))
- }else label(val(id),192,y+h/2,id==='nameText'?35:31,id==='nameText'?240:500)
+ }else label(val(id),192,y+h/2,id==='nameText'?35:31,500)
  }
- box(445,121,2,65,navy);
- label(val('birth')?birthLabel(val('birth'))+'生':'生年月日',573,154,25,239,val('birth')?ink:'#637990','center');
  const count=Array.from({length:9},(_,i)=>fields['dan'+(i+1)]).filter(Boolean).length;
  const [grade,bg,fg]=count===9?['ゴールド免許','#f8d77a','#604008']:
  count>=1&&count<=3?['グリーン免許','#18784c','#fff']:['ブルー免許','#1963ae','#fff'];
@@ -344,7 +333,14 @@ move.onkeydown=e=>{
 };
 $('days').onchange=refresh;
 $('reset').onclick=()=>{resetPosition();refresh()};
-$('fields').oninput=refresh;
+$('fields').oninput=e=>{
+ if(e.target.id==='badge')$('issuer').value=$('badge').value.trim()+'算数委員会';
+ if(e.target.id==='issuer'){
+  const match=$('issuer').value.trim().match(/^(.+?)\s*算数委員会$/);
+  if(match && match[1].length<=20)$('badge').value=match[1];
+ }
+ refresh();
+};
 $('r2').oninput=refresh;
 
 function scheduleRender(){
@@ -495,12 +491,21 @@ async function listCards(){
  }
  return rows;
 }
+function cardFields(saved){
+ const fields={...defaults,...saved};
+ if(!('classText' in saved)){
+  const old=fields.badge.trim().match(/^(.+?)\s*([0-9０-９◯〇一二三四五六]+年\s*[^年組]+組)$/);
+  if(old){fields.badge=old[1];fields.classText=old[2]}
+  if(fields.issuer===defaults.issuer)fields.issuer=fields.badge+'算数委員会';
+ }
+ return fields;
+}
 async function restore(key){
  const data=key===null?{fields:defaults}:await draft('get',key);
  if(!data)throw Error('Missing draft');
  const image=data.image?await readImage(data.image):null;
  invalidateRender();
- active=key;resetPosition();
+ active=key;resetPosition();data.fields=cardFields(data.fields);
  for(const el of controls)el[el.type==='checkbox'?'checked':'value']=data.fields[el.id]??defaults[el.id];
  dx=data.dx??0;dy=data.dy??0;
  hasPhoto=!!image;hasResult=false;currentMask=null;
@@ -645,7 +650,7 @@ async function cardJPEG(entry){
    compositeBlue(portrait,src,d.mask,blue);
    src.width=1;
   }
-  renderCard(c,{...defaults,...d.fields},d.dx||0,d.dy||0,portrait,!!d.image);
+  renderCard(c,cardFields(d.fields),d.dx||0,d.dy||0,portrait,!!d.image);
   portrait.width=1;
  }
  const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.96));
