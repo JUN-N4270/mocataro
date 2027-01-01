@@ -20,17 +20,17 @@
 <section><div class="inlineHead"><h2>取得免許</h2><small>0〜3段 緑 ／ 4〜8段 青 ／ 9段 ゴールド</small></div><div id="days"><label><input type="checkbox" id="dan1">1の段</label><label><input type="checkbox" id="dan2">2の段</label><label><input type="checkbox" id="dan3">3の段</label><label><input type="checkbox" id="dan4">4の段</label><label><input type="checkbox" id="dan5">5の段</label><label><input type="checkbox" id="dan6">6の段</label><label><input type="checkbox" id="dan7">7の段</label><label><input type="checkbox" id="dan8">8の段</label><label><input type="checkbox" id="dan9">9の段</label></div></section><section id="fields"><div class="inlineHead"><h2>免許証の内容</h2><small>ニックネームでも作れます。</small></div>
 <label>学校名（右上）<input id="badge" value="◯◯小" maxlength="20"></label><label>氏名<input id="nameText" value="もか たろう" maxlength="32"></label><label>クラス<input id="classText" value="◯年◯組" maxlength="32"></label><label>交付年月日<input id="date" value="" maxlength="32"></label>
 <label>条件欄<textarea id="terms" rows="2" maxlength="60">忘れない限り有効</textarea></label></section>
-<button id="printOpen" class="primary">印刷・保存</button>
-<section><h2>一時保存</h2><small>一時保存をすることで、次に画面を開いた時に、続きから入力ができます。</small>
-<div class="row" style="margin-top:12px"><button class="primary" id="keep">一時保存</button><button id="fresh">新規作成</button><button id="listBtn" aria-expanded="false" aria-controls="saved">保存一覧</button></div>
+<section><h2>保存</h2><small>保存すると、次に画面を開いたときに続きから入力できます。</small>
+<div class="row" style="margin-top:12px"><button class="primary" id="keep">保存</button><button id="fresh">新規作成</button><button id="listBtn" aria-expanded="false" aria-controls="saved">保存一覧</button></div>
 <div id="choices" hidden><div class="row"><button id="overwrite">上書き保存</button><button id="copy">別の免許証として保存</button></div></div><div id="saved" hidden></div><div id="note" role="status" class="status"></div></section>
+<button id="printOpen" class="primary">印刷プレビュー</button>
 <p>お祝い用のカードです。公的な身分証明には使えません。<br>切り抜き処理に MediaPipe を使用しています。</p></div></main>
 <footer style="text-align:center;padding:18px 0 30px;border-top:1px solid #d5e1ed">
 <p>📱 mocataroのInstagramはこちら↓↓</p>
 <a href="https://www.instagram.com/mocataro_asobo/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px">
 <img src="../../images/Taphere.PNG" alt="タップしてモカタロのInstagramを開く" width="105" height="35" style="display:block">
 </a></footer><dialog id="batch" aria-labelledby="heading">
-<div class="row"><h2 id="heading">印刷・保存</h2><button id="closePrint" aria-label="閉じる">✕</button></div>
+<div class="row"><h2 id="heading">印刷プレビュー</h2><button id="closePrint" aria-label="閉じる">✕</button></div>
 <div class="layout"><div>
 <label>保存レイアウト<select id="layout"><option>A4に並べる</option><option>免許証単体（余白なし）</option></select></label><div id="a4Options"><label>カードサイズ<select id="size">
 <option>免許証 85.6×54mm（実寸）</option><option>大きめ 90×57mm（A7より小）</option><option>特大 130×82mm（A6より小）</option><option>ジャンボ 180×113mm（A5より小）</option></select></label>
@@ -407,7 +407,7 @@ function toggleList(show){
 async function listCards(){
  const rows=await draft('list'),box=$('saved');
  box.replaceChildren();
- if(!rows.length)box.textContent='一時保存した免許証はありません。';
+ if(!rows.length)box.textContent='保存した免許証はありません。';
  for(const row of rows){
   const item=document.createElement('article');
   function add(tag,text){
@@ -450,7 +450,7 @@ async function restore(key){
   if(currentMask)scheduleRender();else await segmentCurrent();
  }
  dirty=false;toggleList(false);
- note.textContent=key===null?'新しい免許証を作成できます。':'一時保存した免許証を読み込みました。';
+ note.textContent=key===null?'新しい免許証を作成できます。':'保存した免許証を読み込みました。';
 }
 async function manage(action,key=null){
  if(busy||working&&action!=='start')return;
@@ -467,7 +467,7 @@ async function manage(action,key=null){
    const id=key??crypto.randomUUID();
    await draft('put',id,data);
    active=id;dirty=false;toggleList(false);
-   note.textContent=key===null?'新しく一時保存しました。':'上書き保存しました。';
+   note.textContent=key===null?'新しく保存しました。':'上書き保存しました。';
   }else if(action==='delete'){
    await draft('delete',key);
    if(key===active){active=null;dirty=true}
